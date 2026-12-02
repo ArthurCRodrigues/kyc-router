@@ -14,6 +14,9 @@ those purposes.
   verification, remaining errors, and the handoff to the next phase.
 - [Phase 4 — OCR-free pipeline](phases/phase-4.md): selected Donut path, executed
   learning workshops, training/resource evidence, matched comparison, and verified source.
+- [Phase 5 — Benchmark dataset](phases/phase-5.md): frozen quality features, both
+  pipelines on 2,700 clean/degraded/photo observations, oracle and complementarity
+  on train/validation, sealed test records.
 
 Phase 0 decisions live in the experimental contract. Phase 1's investigation is
 the executed [dataset notebook](../notebooks/01_explore_midv.ipynb); no duplicate
@@ -27,6 +30,9 @@ All [A](../notebooks/05a_donut_foundations.ipynb),
 weights, actual comparison evidence, and reusable whole-image inference. The
 [workshop plan](workshops/phase-4.md) maps the delivered learning sequence.
 
+Phase 5's executed [benchmark workshop](../notebooks/06_benchmark_analysis.ipynb)
+reads only the tracked benchmark tables, so it runs without models or data.
+
 ## Use and maintain the code
 
 - [Application architecture](architecture.md): the small package, its input
@@ -35,6 +41,8 @@ weights, actual comparison evidence, and reusable whole-image inference. The
   extracting fields, scoring, reproduction, and tests.
 - [Donut usage](guides/donut-usage.md): exact trained artifact restoration,
   whole-image API, structural failures, scoring, CPU/GPU, and reproduction.
+- [Benchmark usage](guides/benchmark-usage.md): the `results/` tables and their
+  columns, which columns a router may use, rebuilding, and the sealed-test rules.
 
 ## Experiment evidence
 
@@ -48,6 +56,8 @@ These reports describe named runs, not whichever model happens to be loaded now.
 | [Donut foundations / feasibility](experiments/donut-feasibility.md) | What does the pretrained path do, which complete training steps fit, and which resource attempts fail? | [05a](../notebooks/05a_donut_foundations.ipynb), [05b](../notebooks/05b_donut_dataset.ipynb) |
 | [Donut fine-tuning](experiments/donut-finetuning.md) | How did bounded adaptation learn the task, which checkpoint was selected, and what errors remain? | [05c](../notebooks/05c_donut_finetuning.ipynb) |
 | [OCR/Donut comparison](experiments/ocr-donut-comparison.md) | How do fixed-path accuracy, failures, matched latency, memory, and source/reload parity compare? | [05d](../notebooks/05d_donut_evaluation.ipynb) |
+| [Quality-feature calibration](experiments/quality-feature-calibration.md) | What do "very dark" and "nearly saturated" mean, frozen without outcomes or test pixels? | [script](../experiments/calibrate_quality_features.py) |
+| [Degradation benchmark](experiments/degradation-benchmark.md) | Where does each pipeline win across clean, degraded, and real inputs, and how much could a perfect router gain? | [06](../notebooks/06_benchmark_analysis.ipynb) |
 
 The resource lab is a bounded curiosity experiment. Its faster variants are not
 automatically adopted, and it does not replace the later model-comparison or
@@ -73,6 +83,15 @@ to finish before trying anything.
 7. [Donut training](learning/donut-training.md): target grammar/vocabulary,
    teacher-forcing alignment, memory/Adafactor, frozen features, accumulation,
    schedules, tiny overfit, and validation selection.
+8. [Image-quality features](learning/image-quality-features.md): observable versus
+   privileged information, grayscale, Laplacian sharpness, brightness/contrast,
+   histogram tails and percentile thresholds, and feature cost.
+9. [Complementarity and the oracle](learning/oracles-and-complementarity.md):
+   outcome-relative difficulty, the outcome matrix, routing labels and ties,
+   the oracle upper bound, and dominance.
+10. [Trustworthy benchmark evidence](learning/benchmark-evidence.md): correlated
+    rows and the identity bootstrap, in-sample optimism, sealed holdouts and hash
+    commitments, and measuring once to analyze many times.
 
 The [Phase 3 workshop plan](workshops/phase-3.md) records the learning sequence,
 guardrails, delegation history, and review prompts. Foundations and pipeline
@@ -110,6 +129,10 @@ purpose, then link it here and from its phase record.
   raw counts, limitations, and reproduction command. Development validation is
   not presented as untouched final test evidence. The test split stays sealed
   until the later authorized comparison.
+- The Phase 5 benchmark tables are tracked in `results/` because later phases
+  consume them without rerunning models. They cover train/validation only. Test
+  records stay in the ignored run directory, committed by hash; see
+  [benchmark usage](guides/benchmark-usage.md#the-sealed-test-split).
 - Large weights and raw runs live locally in ignored `checkpoints/` and
   `outputs/` directories. Links to them work only when those artifacts are
   present; a fresh clone does not include trained weights or the MIDV dataset.

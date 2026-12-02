@@ -608,7 +608,8 @@ The first router uses only cheap measurements computed from the canonical input:
 - fraction of nearly saturated bright pixels.
 
 Thresholds used for dark and bright pixels are calibration parameters and must
-be frozen from training/validation data.
+be frozen from training/validation data. Phase 5 froze them in
+[`configs/quality_features_v1.json`](configs/quality_features_v1.json).
 
 Version 1 deliberately excludes complicated learned quality embeddings and
 specialized JPEG-blocking estimators. A feature can be added later only if a
@@ -1021,11 +1022,19 @@ The [Phase 4 record](docs/phases/phase-4.md) links training, verification, and
 comparison evidence. These are implementation/calibration records, not changes
 to v1 scoring, scope, splitting, or the sealed-test policy.
 
-Later benchmark work must still freeze the dark- and bright-pixel thresholds
-using only training/validation observations.
+Phase 5 froze the last calibration values, the dark- and bright-pixel
+thresholds (gray ≤ 33 and ≥ 229), in
+[`configs/quality_features_v1.json`](configs/quality_features_v1.json). They are
+the 1st and 99th percentiles of clean training photographs, chosen by a rule
+declared before any benchmark outcome existed and without test pixels; see the
+[calibration report](docs/experiments/quality-feature-calibration.md). The
+benchmark's observation plan, timing, and test-sealing policy are recorded in
+[`configs/benchmark_v1.json`](configs/benchmark_v1.json), and its delivery in the
+[Phase 5 record](docs/phases/phase-5.md).
 
-These are not open questions about the purpose of the experiment. They are
-calibration parameters whose selection procedure is already defined above.
+No calibration parameter remains open. These were never open questions about
+the purpose of the experiment, only values whose selection procedure was
+already defined above.
 
 ---
 

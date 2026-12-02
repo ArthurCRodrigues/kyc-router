@@ -4,7 +4,9 @@
 
 Phase 3 established the installable [`kyc_router`](../src/kyc_router/) package;
 Phase 4 adds verified whole-card Donut inference and tagged-sequence parsing.
-Both paths reuse the same field rules and scorer. The [roadmap](../PROJECT.md)
+Both paths reuse the same field rules and scorer. Phase 5 adds the shared
+canonical-image, degradation, quality-feature, and offline-oracle functions
+used by the benchmark ([below](#phase-5-additions-benchmark-inputs-and-offline-routing-evaluation)). The [roadmap](../PROJECT.md)
 still owns what comes next; the [experimental contract](../EXPERIMENT_DESIGN.md)
 owns what the experiment means.
 
@@ -54,6 +56,36 @@ neither extractor uses a lookup table or correction fallback.
 | [`serialization.py`](../src/kyc_router/serialization.py) | Versioned task/field envelope, escaping, strict parsing, and explicit duplicate/truncation failures |
 | [`donut.py`](../src/kyc_router/donut.py) | Verify local model/tokenizer/processor, run one whole-image generation, parse and return shared-rule results |
 | [`evaluation.py`](../src/kyc_router/evaluation.py) | Exact Match, edit distance, CER, and complete-document scoring outside inference |
+| [`canonical.py`](../src/kyc_router/canonical.py) | Phase 5: build the 1084 × 680 RGB input from a template (area resize) or a photo and its four corners (perspective warp) |
+| [`degradation.py`](../src/kyc_router/degradation.py) | Phase 5: the frozen Phase 2 blur/downsampling/JPEG/exposure ladders, one family at a time, with contract metadata |
+| [`quality.py`](../src/kyc_router/quality.py) | Phase 5: the five router-observable image-quality features and their CPU cost |
+| [`oracle.py`](../src/kyc_router/oracle.py) | Phase 5: offline routing label, oracle, outcome categories, route-strategy scoring, identity bootstrap |
+
+### Phase 5 additions: benchmark inputs and offline routing evaluation
+
+```text
+MIDV template / photo + doc_quad          (experiments/benchmark_data.py: dataset adapter)
+        |
+canonical.py → canonical RGB  ──► degradation.py (benchmark only, metadata never reaches a router)
+        |                                   |
+        +──────────── same pixels ──────────+
+        |                    |                          |
+ quality.py features   OcrPipeline.extract       DonutPipeline.extract
+        |                    |                          |
+        +──────── stored per observation (results/benchmark.csv) ───────+
+                                     |
+                 oracle.py: label, oracle, strategy summaries (offline only)
+```
+
+`canonical.py` reproduces the Phase 4 research loader byte for byte (170/170
+train/validation images), so earlier results and the benchmark share one input
+definition. `degradation.py` exposes an RGB API but reproduces notebook 3's BGR
+pixels exactly, including JPEG's channel-order-sensitive encoder (tested).
+`quality.py` is deliberately deployable: it is what a Phase 6 router may call on a
+request. `oracle.py` is deliberately *not* an inference component. It reads
+correctness and exists to score route choices offline. The existing extraction
+modules were not modified. Phase 5 adds OpenCV to the core dependencies because
+canonicalization and features run on the inference side.
 
 `rectangles_from_template` is a small geometry adapter for existing VIA records.
 It reads field names and rectangle coordinates, not their `value` transcriptions.
@@ -107,9 +139,11 @@ The recognizer uses the documented
 
 ## What is intentionally absent
 
-The package contains no router, quality-feature pipeline, degradation benchmark
-sweep, HTTP server, queue, result/training-feature cache, distributed worker,
-scheduler, or deployment layer. Training-time frozen features belong only to
+The package contains no fitted router or routing policy (Phase 6), benchmark
+sweep runner (that is research code in `experiments/`), HTTP server, queue,
+result/training-feature cache, distributed worker, scheduler, or deployment
+layer. Phase 5 adds the quality features and offline oracle a router will need,
+not a router. Training-time frozen features belong only to
 the recorded research experiment, not the public inference API.
 The project does not currently need distributed infrastructure.
 Later phases can call the same extraction boundary; they do not need speculative

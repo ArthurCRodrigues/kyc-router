@@ -1,0 +1,10 @@
+{
+  "benchmark_run": "outputs/phase5_benchmark/20261127T113305588897Z",
+  "run_id": "20261127T113305588897Z",
+  "sealed_records_sha256": "6c0d80e8f3b46e1ac375e199c757c75cc57426814b97833c01f4ab115f672cc4",
+  "observations": 405,
+  "rows": 810,
+  "references_read": false,
+  "scored": false,
+  "unseal_condition": "only after all Phase 6 routing policies are frozen (EXPERIMENT_DESIGN.md section 15, step 12)"
+}
