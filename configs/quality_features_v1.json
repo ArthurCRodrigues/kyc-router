@@ -1,0 +1,40 @@
+{
+  "feature_version": "quality_v1",
+  "status": "frozen before any Phase 5 pipeline outcome was produced",
+  "features": [
+    "sharpness",
+    "mean_brightness",
+    "contrast",
+    "dark_pixel_fraction",
+    "bright_pixel_fraction"
+  ],
+  "input": "canonical 1084x680 RGB uint8 array, identical to the pipelines' input",
+  "grayscale": "cv2.cvtColor(RGB2GRAY): 0.299 R + 0.587 G + 0.114 B, uint8",
+  "definitions": {
+    "sharpness": "variance of cv2.Laplacian(gray, CV_64F) with the default 3x3 aperture",
+    "mean_brightness": "mean gray value, 0-255",
+    "contrast": "population standard deviation of gray values, 0-255",
+    "dark_pixel_fraction": "fraction of pixels with gray <= dark_threshold",
+    "bright_pixel_fraction": "fraction of pixels with gray >= bright_threshold"
+  },
+  "dark_threshold": 33,
+  "bright_threshold": 229,
+  "calibration": {
+    "rule": "dark = floor(P1), bright = ceil(P99) of pooled grayscale over clean rectified training photographs (70 identities)",
+    "rule_declared_before_running": true,
+    "pipeline_outcomes_used": false,
+    "degradation_labels_used_for_selection": false,
+    "test_opened": false,
+    "run": "outputs/phase5_calibration/20261127T113104959306Z",
+    "train_photo_percentiles": {"p1": 33.0, "p99": 229.0},
+    "validation_photo_percentiles": {"p1": 30.0, "p99": 216.0},
+    "report": "docs/experiments/quality-feature-calibration.md"
+  },
+  "router_forbidden_inputs": [
+    "degradation_family",
+    "severity",
+    "ground truth",
+    "pipeline correctness",
+    "test labels"
+  ]
+}

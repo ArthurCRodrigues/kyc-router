@@ -14,7 +14,9 @@ extraction paths, then find out when choosing between them is worthwhile.
 - **OCR — built:** recognize text in known field crops.
 - **OCR-free — built:** read the whole card with the
   [trained Donut path](docs/guides/donut-usage.md), retaining structured failures.
-- **Routing — planned:** choose a path using image quality, then study accuracy
+- **Benchmark — built:** both paths on 2,700 clean, degraded, and photographed
+  cards, with the [oracle routing bound](docs/experiments/degradation-benchmark.md).
+- **Routing — next:** choose a path using image quality, then study accuracy
   and latency under load.
 
 ## Built to learn, not just to run
@@ -29,6 +31,9 @@ extraction paths, then find out when choosing between them is worthwhile.
 | [Resource profiling](docs/learning/ocr-resource-profiling.md) | CPU/GPU transfers, caches, memory, and queues. |
 | [OCR-free extraction](docs/learning/ocr-free.md) | Whole-image generation, structured targets, and Phase 4 training concepts. |
 | [Donut training](docs/learning/donut-training.md) | Target grammar, teacher forcing, memory/Adafactor, frozen features, and selection. |
+| [Image-quality features](docs/learning/image-quality-features.md) | What a router may see: sharpness, brightness, contrast, clipping, and their traps. |
+| [Complementarity and the oracle](docs/learning/oracles-and-complementarity.md) | Outcome matrices, routing labels, and the perfect-router upper bound. |
+| [Trustworthy evidence](docs/learning/benchmark-evidence.md) | Correlated rows, in-sample optimism, sealed test sets, and cluster bootstraps. |
 
 ## Current milestone
 
@@ -50,7 +55,19 @@ and a reusable pipeline verified against the research output.
 Donut has lower character error and higher measured latency. The
 [comparison](docs/experiments/ocr-donut-comparison.md) retains failures, timings,
 resource compromises, and limits. [Phase 4 delivery →](docs/phases/phase-4.md)
-Test remains sealed; the degradation benchmark is next.
+
+**Phase 5 is complete:** both paths ran on every clean, degraded, and photographed
+card. On unseen validation identities:
+
+| Strategy | Macro Field EM | Donut usage |
+|---|---:|---:|
+| Always OCR | 90.81% | 0% |
+| Always Donut | 88.64% | 100% |
+| Oracle (perfect router, not deployable) | 95.79% | 27.9% |
+
+There is room for routing, but most of it comes from *what* a card says, not how
+damaged it looks. [Benchmark report →](docs/experiments/degradation-benchmark.md)
+The test split ran but stays sealed until routers are frozen; routing is next.
 
 ## Explore
 

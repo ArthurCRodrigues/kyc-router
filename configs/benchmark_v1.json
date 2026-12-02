@@ -1,0 +1,39 @@
+{
+  "experiment_version": "benchmark_v1",
+  "document_type": "alb_id",
+  "split_manifest": "splits/alb_id_v1.csv",
+  "observations_per_identity": {
+    "clean_template": 1,
+    "synthetic_template": "5 families x severities 1-5 = 25, one degradation at a time",
+    "rectified_photo": 1,
+    "total": 27
+  },
+  "degradation_configuration": "configs/controlled_degradations_v1.json",
+  "quality_feature_configuration": "configs/quality_features_v1.json",
+  "pipelines": {
+    "ocr": "configs/ocr_pipeline_v1.json",
+    "donut": "configs/donut_pipeline_v1.json"
+  },
+  "pipeline_order": ["ocr", "donut"],
+  "model_residency": "one pipeline loaded at a time",
+  "device": "cuda:0",
+  "precision": "float32 for both frozen pipelines",
+  "batch_size": 1,
+  "seed": 2026,
+  "torch_threads": 4,
+  "opencv_threads": 1,
+  "warmup_observations_per_base_source": 3,
+  "warmup_source": "first clean training identities; warm-up results are discarded",
+  "measured_requests_per_observation_per_pipeline": 1,
+  "observation_order": "one seeded permutation of all 2700 observations, shared by both pipelines",
+  "timing": "pipeline-internal synchronized boundaries; end-to-end includes preprocessing, crops, generation, decoding, parsing, normalization, validation; excludes model loading, image rendering, feature computation, scoring, and writes",
+  "feature_timing": "quality-feature CPU time measured separately per observation, once",
+  "routing_label": "donut if donut correct fields > ocr correct fields, else ocr (ties to OCR); EXPERIMENT_DESIGN.md section 13.3",
+  "sealing": {
+    "test_inference_run": true,
+    "test_references_read": false,
+    "test_scored": false,
+    "test_records": "written to a separate sealed file whose SHA-256 is committed in results/sealed_test_commitment.json",
+    "unseal_condition": "only after all Phase 6 routing policies are frozen (EXPERIMENT_DESIGN.md section 15, step 12)"
+  }
+}

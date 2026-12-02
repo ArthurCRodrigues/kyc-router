@@ -2,7 +2,7 @@
 
 ## Current project status
 
-As of 2026-10-15:
+As of 2026-11-27:
 
 - **Phase 0 — Define the Experiment: complete.** The authoritative v1
   decisions are recorded in [`EXPERIMENT_DESIGN.md`](EXPERIMENT_DESIGN.md).
@@ -35,8 +35,18 @@ As of 2026-10-15:
   frozen-encoder/Adafactor resource compromise remain explicit. Start with
   [usage](docs/guides/donut-usage.md) and the
   [comparison report](docs/experiments/ocr-donut-comparison.md).
-  **Test remains sealed. Phase 5 has not started.** Learner reflections are not
-  marked as passed merely because notebooks executed.
+  Learner reflections are not marked as passed merely because notebooks executed.
+- **Phase 5 — Build the Benchmark Dataset: complete (2026-11-27).** The
+  [delivery record](docs/phases/phase-5.md) maps every task to evidence. Both
+  frozen paths ran on 2,700 clean, degraded, and photographed observations;
+  train/validation outcomes are in [`results/benchmark.csv`](results/benchmark.csv).
+  On validation templates, Always OCR **90.81%**, Always Donut **88.64%**, and the
+  non-deployable oracle **95.79%** at **27.9%** Donut usage (+4.98 points, 95% CI
+  2.09–8.17). Most of that gain is content-driven, and training rows are in-sample.
+  See the [benchmark report](docs/experiments/degradation-benchmark.md). Quality
+  thresholds were [frozen](docs/experiments/quality-feature-calibration.md) before
+  any outcome. **Test inference ran but remains sealed and unscored**, committed by
+  SHA-256, until Phase 6 freezes its routers.
 
 This file remains the broad roadmap. When an older provisional statement here
 differs from the frozen v1 experiment, `EXPERIMENT_DESIGN.md` is authoritative.
@@ -1689,25 +1699,27 @@ kyc-router/
 ├── PROJECT.md
 ├── EXPERIMENT_DESIGN.md
 ├── pyproject.toml
-├── requirements/phase3-recorded.txt
+├── requirements/phaseN-recorded.txt # recorded environments per phase
 ├── .gitignore
 │
 ├── data/
 │   └── raw/                         # local, ignored
 │
 ├── notebooks/
-│   └── 01 ... 04e                   # executed learning/research
+│   └── 01 ... 06                    # executed learning/research
 │
 ├── src/
-│   └── kyc_router/                  # OCR + shared field/metric functions
+│   └── kyc_router/                  # both extractors, shared field/metric functions,
+│                                    # canonical images, degradations, quality features, oracle
 │
 ├── tests/                          # model-free checks
 ├── experiments/                    # explicit research runners
 ├── configs/                        # versioned policies and frozen model
 ├── splits/                         # identity-level assignment
+├── results/                        # tracked Phase 5 benchmark tables (train/validation only)
 ├── docs/                           # phases, experiments, learning, guides
 ├── checkpoints/                    # local, ignored
-└── outputs/                        # local runs, ignored
+└── outputs/                        # local runs, ignored (incl. sealed test records)
 ```
 
 Let the structure grow as code becomes reusable. No future-phase packages or
@@ -1774,7 +1786,7 @@ This is a guide, not a deadline for each individual implementation.
 | Weeks 3–5 | Phase 2: image processing and rectification | Complete |
 | Weeks 6–9 | Phase 3: OCR pipeline | Complete; frozen OCR package and validation parity verified |
 | Weeks 10–14 | Phase 4: OCR-free pipeline | Complete; selected Donut path frozen and source/comparison verified |
-| Weeks 15–17 | Phase 5: degradation benchmark | Not started |
+| Weeks 15–17 | Phase 5: degradation benchmark | Complete; train/validation benchmark tracked, test sealed by hash |
 | Weeks 18–20 | Phase 6: router | Not started |
 | Weeks 21–23 | Phase 7: load/latency experiments | Not started |
 | Week 24 | Phase 8: final analysis and write-up | Not started |
@@ -1792,26 +1804,27 @@ If Donut fine-tuning becomes disproportionately difficult on available hardware,
 The next phase is:
 
 ```text
-Ready for Phase 5 — Build the Benchmark Dataset (not started)
+Ready for Phase 6 — Build the Router (not started)
 ```
 
 The next concrete objective is:
 
-> Plan the controlled benchmark using both frozen extraction paths and Phase 2's
-> existing degradation definitions. Build/audit training and validation records
-> first, then follow the contract's later frozen test evaluation. Calibrate the
-> remaining image-feature thresholds without inspecting test outcomes.
+> Fit the sharpness-threshold and depth-limited decision-tree routers on training
+> rows of `results/benchmark.csv`, using only the five quality features. Select
+> thresholds and depth on validation rows, compare them with Always OCR, Always
+> Donut, and the oracle via `summarize_strategy`, and freeze every policy. Decide
+> how to present the objective when OCR is both stronger and cheaper. Only then
+> unseal and score the test records once.
 
-Use the [Phase 2 delivery record](docs/phases/phase-2.md) for the completed input
-preparation and known real-capture limitations. Phase 3's detailed scope and
-evaluation rules are in [`EXPERIMENT_DESIGN.md`](EXPERIMENT_DESIGN.md).
+The [Phase 5 delivery record](docs/phases/phase-5.md) is the current handoff. Its
+[benchmark report](docs/experiments/degradation-benchmark.md) explains the
+headroom (+4.98 points on validation), why most of it is content-driven, and why
+training rows are in-sample. The [usage guide](docs/guides/benchmark-usage.md)
+lists which columns a router may use and the unsealing procedure.
 
-The [Phase 3 delivery record](docs/phases/phase-3.md) is the OCR handoff, and the
-[Phase 4 record](docs/phases/phase-4.md) is the current two-path handoff.
-The [fine-tuning report](docs/experiments/ocr-finetuning.md) retains the measured
-gains and regressions; the [learning guide](docs/learning/ocr-finetuning.md)
-explains its construction. Test evaluation remains deferred to the later frozen
-comparison; no new model selection or source change may be tuned from it.
+Earlier handoffs remain the reference for their paths: [Phase 3](docs/phases/phase-3.md)
+(OCR) and [Phase 4](docs/phases/phase-4.md) (Donut). No extraction model, feature
+threshold, or router may be tuned from test outcomes.
 
 ---
 

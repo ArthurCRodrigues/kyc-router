@@ -1,0 +1,9 @@
+split,group,observations,document_both_correct,document_ocr_only,document_donut_only,document_both_wrong,ocr_better,tie,donut_better,field_both_correct,field_ocr_only,field_donut_only,field_both_wrong
+train,controlled_template,1820,1430,40,308,42,52,1453,315,12175,180,349,36
+train,clean_template,70,63,0,7,0,0,63,7,483,0,7,0
+train,synthetic,1750,1367,40,301,42,52,1390,308,11692,180,342,36
+train,photo,70,56,2,12,0,2,56,12,474,2,14,0
+validation,controlled_template,390,107,84,96,103,109,172,109,2267,212,153,98
+validation,clean_template,15,6,3,4,2,4,7,4,94,4,5,2
+validation,synthetic,375,101,81,92,101,105,165,105,2173,208,148,96
+validation,photo,15,2,6,4,3,7,4,4,87,9,7,2
