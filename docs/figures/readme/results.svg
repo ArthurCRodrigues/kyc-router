@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 342" width="880" height="342" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">What routing buys</title><desc id="d">Four small panels comparing Always OCR, the OCR-first cascade, and Always VLM on test accuracy, VLM usage, served p99 latency, and served cost.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555d68"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="879" height="341" rx="14" fill="#ffffff" stroke="#c9ced6"/>
+<text x="28" y="36" font-size="17" font-weight="700" fill="#191919" text-anchor="start">What routing buys</text>
+<text x="28" y="57" font-size="13" font-weight="400" fill="#555d68" text-anchor="start">Accuracy and VLM use on the sealed test split; latency and cost served to 8 concurrent users</text>
+<circle cx="34" cy="128" r="6" fill="#257de0"/>
+<text x="48" y="133" font-size="13.5" font-weight="700" fill="#191919" text-anchor="start">Always OCR</text>
+<circle cx="34" cy="170" r="6" fill="#00b894"/>
+<text x="48" y="175" font-size="13.5" font-weight="700" fill="#191919" text-anchor="start">OCR-first cascade</text>
+<circle cx="34" cy="212" r="6" fill="#f47230"/>
+<text x="48" y="217" font-size="13.5" font-weight="700" fill="#191919" text-anchor="start">Always VLM</text>
+<text x="200" y="96" font-size="12.5" font-weight="700" fill="#555d68" text-anchor="start">Fields correct (95% CI)</text>
+<line x1="200" y1="106" x2="200" y2="234" stroke="#c9ced6" stroke-width="1"/>
+<text x="370" y="96" font-size="12.5" font-weight="700" fill="#555d68" text-anchor="start">Cards sent to the VLM</text>
+<line x1="370" y1="106" x2="370" y2="234" stroke="#c9ced6" stroke-width="1"/>
+<text x="540" y="96" font-size="12.5" font-weight="700" fill="#555d68" text-anchor="start">p99 latency</text>
+<line x1="540" y1="106" x2="540" y2="234" stroke="#c9ced6" stroke-width="1"/>
+<text x="710" y="96" font-size="12.5" font-weight="700" fill="#555d68" text-anchor="start">Cost per 1,000 requests</text>
+<line x1="710" y1="106" x2="710" y2="234" stroke="#c9ced6" stroke-width="1"/>
+<line x1="221.4" y1="106" x2="221.4" y2="234" stroke="#eceff2"/>
+<text x="221.42857142857122" y="252" font-size="11" font-weight="400" fill="#7b838e" text-anchor="middle">94%</text>
+<line x1="264.3" y1="106" x2="264.3" y2="234" stroke="#eceff2"/>
+<text x="264.28571428571416" y="252" font-size="11" font-weight="400" fill="#7b838e" text-anchor="middle">96%</text>
+<line x1="307.1" y1="106" x2="307.1" y2="234" stroke="#eceff2"/>
+<text x="307.1428571428571" y="252" font-size="11" font-weight="400" fill="#7b838e" text-anchor="middle">98%</text>
+<line x1="350.0" y1="106" x2="350.0" y2="234" stroke="#eceff2"/>
+<text x="350.0" y="252" font-size="11" font-weight="400" fill="#7b838e" text-anchor="middle">100%</text>
+<line x1="226.0" y1="128" x2="285.8" y2="128" stroke="#257de0" stroke-width="3" stroke-linecap="round"/>
+<circle cx="255.5" cy="128" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="255.51776266061938" y="117" font-size="11.5" font-weight="700" fill="#191919" text-anchor="middle">95.59%</text>
+<line x1="256.3" y1="170" x2="304.6" y2="170" stroke="#00b894" stroke-width="3" stroke-linecap="round"/>
+<circle cx="280.5" cy="170" r="6" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="280.4610733182161" y="159" font-size="11.5" font-weight="700" fill="#191919" text-anchor="middle">96.75%</text>
+<line x1="252.5" y1="212" x2="334.1" y2="212" stroke="#f47230" stroke-width="3" stroke-linecap="round"/>
+<circle cx="296.3" cy="212" r="6" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="296.334089191232" y="201" font-size="11.5" font-weight="700" fill="#191919" text-anchor="middle">97.50%</text>
+<rect x="370" y="119" width="1.5" height="18" rx="4" fill="#257de0"/>
+<text x="377.5" y="132.5" font-size="12" font-weight="700" fill="#191919" text-anchor="start">0.0%</text>
+<rect x="370" y="161" width="9.2" height="18" rx="4" fill="#00b894"/>
+<text x="385.2345679012346" y="174.5" font-size="12" font-weight="700" fill="#191919" text-anchor="start">8.4%</text>
+<rect x="370" y="203" width="110.0" height="18" rx="4" fill="#f47230"/>
+<text x="486.0" y="216.5" font-size="12" font-weight="700" fill="#191919" text-anchor="start">100.0%</text>
+<rect x="540" y="119" width="10.0" height="18" rx="4" fill="#257de0"/>
+<text x="555.9586526784265" y="132.5" font-size="12" font-weight="700" fill="#191919" text-anchor="start">3.9 s</text>
+<rect x="540" y="161" width="31.2" height="18" rx="4" fill="#00b894"/>
+<text x="577.2028280293919" y="174.5" font-size="12" font-weight="700" fill="#191919" text-anchor="start">12.3 s</text>
+<rect x="540" y="203" width="110.0" height="18" rx="4" fill="#f47230"/>
+<text x="656.0" y="216.5" font-size="12" font-weight="700" fill="#191919" text-anchor="start">43.2 s</text>
+<rect x="710" y="119" width="7.7" height="18" rx="4" fill="#257de0"/>
+<text x="723.7424379810474" y="132.5" font-size="12" font-weight="700" fill="#191919" text-anchor="start">$0.21</text>
+<rect x="710" y="161" width="10.1" height="18" rx="4" fill="#00b894"/>
+<text x="726.0706949984037" y="174.5" font-size="12" font-weight="700" fill="#191919" text-anchor="start">$0.28</text>
+<rect x="710" y="203" width="110.0" height="18" rx="4" fill="#f47230"/>
+<text x="826.0" y="216.5" font-size="12" font-weight="700" fill="#191919" text-anchor="start">$3.01</text>
+<text x="28" y="284" font-size="12.5" font-weight="700" fill="#191919" text-anchor="start">The cascade keeps 99.2% of the VLM&#x27;s accuracy, calls it 12× less often, and serves 10.9× the throughput.</text>
+<text x="28" y="304" font-size="12" font-weight="400" fill="#7b838e" text-anchor="start">CI: bootstrap over identities. Served: one T4 + one L4, closed loop, first 60 test cards (Always VLM: 30). Cost: list price,</text>
+<text x="28" y="321" font-size="12" font-weight="400" fill="#7b838e" text-anchor="start">idle capacity included. The cascade missed its accuracy target on the validation split; see the routing report.</text>
+</svg>

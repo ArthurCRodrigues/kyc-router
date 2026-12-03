@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 402" width="880" height="402" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">How one card is read: the OCR-first cascade</title><desc id="d">An ID card image goes to OCR. If OCR&#x27;s answer passes validation, it is returned; otherwise the card is sent to the vision-language model, whose answer is returned.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555d68"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="879" height="401" rx="14" fill="#ffffff" stroke="#c9ced6"/>
+<text x="28" y="36" font-size="17" font-weight="700" fill="#191919" text-anchor="start">How one card is read</text>
+<text x="28" y="57" font-size="13" font-weight="400" fill="#555d68" text-anchor="start">The OCR-first cascade: the cheap reader answers first; the expensive one only gets the cards OCR fails</text>
+<rect x="28" y="120" width="130" height="84" rx="8" fill="#f6f7f9" stroke="#aab2bc" stroke-width="1.2"/>
+<rect x="38" y="133" width="34" height="44" rx="3" fill="#dfe3e8"/>
+<rect x="82" y="135" width="60" height="5" rx="2.5" fill="#c9ced6"/>
+<rect x="82" y="147" width="46" height="5" rx="2.5" fill="#c9ced6"/>
+<rect x="82" y="159" width="53" height="5" rx="2.5" fill="#c9ced6"/>
+<rect x="82" y="171" width="36" height="5" rx="2.5" fill="#c9ced6"/>
+<rect x="38" y="188" width="110" height="5" rx="2.5" fill="#dfe3e8"/>
+<text x="93" y="228" font-size="13.5" font-weight="700" fill="#191919" text-anchor="middle">ID card photo</text>
+<text x="93" y="246" font-size="12" font-weight="400" fill="#555d68" text-anchor="middle">rectified to 1084 × 680</text>
+<path d="M166,162 L196,162" fill="none" stroke="#555d68" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="200" y="122" width="170" height="80" rx="10" fill="#e8f1fc" stroke="#257de0" stroke-width="1.5"/>
+<text x="285" y="152" font-size="16" font-weight="700" fill="#191919" text-anchor="middle">OCR</text>
+<text x="285" y="171" font-size="12.5" font-weight="400" fill="#555d68" text-anchor="middle">TrOCR on 7 field crops</text>
+<text x="285" y="188" font-size="12.5" font-weight="400" fill="#555d68" text-anchor="middle">≈ 0.3 s per card</text>
+<path d="M370,162 L408,162" fill="none" stroke="#555d68" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polygon points="412,162 490,104 568,162 490,220" fill="#ffffff" stroke="#555d68" stroke-width="1.5"/>
+<text x="490" y="157" font-size="12.5" font-weight="400" fill="#555d68" text-anchor="middle">Is OCR&#x27;s answer</text>
+<text x="490" y="175" font-size="14" font-weight="700" fill="#191919" text-anchor="middle">valid?</text>
+<path d="M568,162 L690,162" fill="none" stroke="#00b894" stroke-width="2.2" marker-end="url(#arrow)"/>
+<text x="629" y="151" font-size="12.5" font-weight="700" fill="#191919" text-anchor="middle">yes · 91.6%</text>
+<rect x="694" y="122" width="160" height="80" rx="10" fill="#f6f7f9" stroke="#555d68" stroke-width="1.5"/>
+<text x="774" y="152" font-size="14" font-weight="700" fill="#191919" text-anchor="middle">Structured fields</text>
+<text x="774" y="171" font-size="12" font-weight="400" fill="#555d68" text-anchor="middle">names, number, dates,</text>
+<text x="774" y="188" font-size="12" font-weight="400" fill="#555d68" text-anchor="middle">nationality, sex</text>
+<path d="M490,220 L490,262" fill="none" stroke="#f47230" stroke-width="2.2" marker-end="url(#arrow)"/>
+<text x="500" y="247" font-size="12.5" font-weight="700" fill="#191919" text-anchor="start">no · 8.4%</text>
+<rect x="405" y="266" width="170" height="74" rx="10" fill="#fdeee6" stroke="#f47230" stroke-width="1.5"/>
+<text x="490" y="293" font-size="16" font-weight="700" fill="#191919" text-anchor="middle">VLM</text>
+<text x="490" y="311" font-size="12.5" font-weight="400" fill="#555d68" text-anchor="middle">Qwen3-VL-4B, whole card</text>
+<text x="490" y="328" font-size="12.5" font-weight="400" fill="#555d68" text-anchor="middle">≈ 4–5 s per card</text>
+<path d="M575,303 L774,303 L774,206" fill="none" stroke="#f47230" stroke-width="2.2" marker-end="url(#arrow)"/>
+<text x="28" y="364" font-size="12" font-weight="400" fill="#7b838e" text-anchor="start">“Valid” means every field passes its format rules and dates are real dates. No image feature is needed.</text>
+<text x="28" y="383" font-size="12.5" font-weight="400" fill="#555d68" text-anchor="start">Sealed test split: 96.75% of fields correct (the VLM alone: 97.50%), with only 8.4% of cards sent to the VLM.</text>
+</svg>
