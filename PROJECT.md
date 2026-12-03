@@ -64,7 +64,7 @@ As of 2026-12-03:
   [delivery record](docs/phases/phase-7.md) covers a gateway and load generator
   on E2B and OCR/VLM workers on Modal GPUs, timed hop by hop. Served answers
   matched the benchmark in 2,079 of 2,080 comparisons. At 8 users the cascade's
-  p99 was 12.3 s against 43.2 s for Always VLM, at 10.7× the throughput.
+  p99 was 12.3 s against 43.2 s for Always VLM, at 10.9× the throughput.
   Load shedding was rejected by its preregistered rule. A hidden 150 s platform
   timeout and least-outstanding balancing (−45% p95) are recorded. The
   node-failure and cold-start experiments were not run, because idle GPUs used

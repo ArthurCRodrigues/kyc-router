@@ -19,7 +19,7 @@ systems behavior, not model behavior.
 - **Load.** Each pool saturates at its own ceiling (OCR ≈ 2.6/s, one L4 ≈
   0.19/s). A routed policy's capacity is the VLM's capacity divided by the
   share of requests it sends there. At 8 users the cascade kept **p99 at 12.3 s**,
-  against 43.2 s for Always VLM, with 10.7× the throughput and 9% of the cost per
+  against 43.2 s for Always VLM, with 10.9× the throughput and 9% of the cost per
   request.
 - **Shedding (E4).** Shedding under overload cut p95 from 151 s to 6 s but cost
   more than the one-point accuracy budget, so the preregistered rule chose no
