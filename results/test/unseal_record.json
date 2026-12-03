@@ -1,0 +1,15 @@
+{
+  "first_unsealed_utc": "2026-12-03T01:29:08+00:00",
+  "router_policies_sha256": "db436d494448e49177b4e46ba4fc7e34887442f6bea07c471bd67bdef38f1856",
+  "sealed_files": {
+    "phase5": {
+      "file": "outputs/phase5_benchmark/20261127T113305588897Z/sealed_test/records.jsonl",
+      "sha256": "6c0d80e8f3b46e1ac375e199c757c75cc57426814b97833c01f4ab115f672cc4"
+    },
+    "vlm": {
+      "file": "outputs/vlm_benchmark/20261203T005650756215Z/sealed_test/records.jsonl",
+      "sha256": "e4ed10ab03dbf3dabb79c9571b0a53725c01c8d413cacde2dedcd8ef3a3c1613"
+    }
+  },
+  "rule": "Policies were frozen before this record existed; nothing below may change them."
+}

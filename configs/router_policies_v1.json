@@ -1,0 +1,185 @@
+{
+  "policy_version": "router_v1",
+  "selection": "configs/router_selection_v1.json",
+  "inputs": [
+    "sharpness",
+    "mean_brightness",
+    "contrast",
+    "dark_pixel_fraction",
+    "bright_pixel_fraction"
+  ],
+  "pairs": {
+    "v1_ocr_donut": {
+      "cheap": "ocr",
+      "expensive": "donut",
+      "stronger_fixed_on_validation": "cheap",
+      "validation_floor_macro_field_em": 0.898289241622575,
+      "policies": {
+        "always_cheap": {
+          "candidate": "always_cheap",
+          "meets_target_on_validation": true,
+          "kind": "always",
+          "route": "cheap"
+        },
+        "always_expensive": {
+          "candidate": "always_expensive",
+          "meets_target_on_validation": false,
+          "kind": "always",
+          "route": "expensive"
+        },
+        "cascade": {
+          "candidate": "cascade",
+          "meets_target_on_validation": true,
+          "kind": "cascade",
+          "escalate_when": "cheap_output_invalid"
+        },
+        "sharpness": {
+          "candidate": "sharpness_below_p1",
+          "meets_target_on_validation": true,
+          "kind": "threshold",
+          "feature": "sharpness",
+          "threshold": 2.9787001002593754,
+          "expensive_when": "below"
+        },
+        "tree": {
+          "candidate": "tree_d3_l10_none",
+          "meets_target_on_validation": true,
+          "kind": "tree",
+          "root": {
+            "feature": "sharpness",
+            "threshold": 3.855669140815735,
+            "left": {
+              "feature": "bright_pixel_fraction",
+              "threshold": 0.002704444224946201,
+              "left": {
+                "feature": "sharpness",
+                "threshold": 2.984496235847473,
+                "left": {
+                  "route": "expensive",
+                  "samples": 15
+                },
+                "right": {
+                  "route": "cheap",
+                  "samples": 46
+                }
+              },
+              "right": {
+                "route": "expensive",
+                "samples": 10
+              }
+            },
+            "right": {
+              "feature": "mean_brightness",
+              "threshold": 189.20342254638672,
+              "left": {
+                "feature": "mean_brightness",
+                "threshold": 186.1751251220703,
+                "left": {
+                  "route": "cheap",
+                  "samples": 1092
+                },
+                "right": {
+                  "route": "cheap",
+                  "samples": 250
+                }
+              },
+              "right": {
+                "feature": "mean_brightness",
+                "threshold": 189.42693328857422,
+                "left": {
+                  "route": "expensive",
+                  "samples": 19
+                },
+                "right": {
+                  "route": "cheap",
+                  "samples": 458
+                }
+              }
+            }
+          },
+          "fit": {
+            "max_depth": 3,
+            "min_samples_leaf": 10,
+            "class_weight": null,
+            "training_rows": 1890,
+            "positive_labels": 327
+          }
+        }
+      }
+    },
+    "v2_ocr_vlm": {
+      "cheap": "ocr",
+      "expensive": "vlm",
+      "stronger_fixed_on_validation": "expensive",
+      "validation_floor_macro_field_em": 0.9868253968253968,
+      "policies": {
+        "always_cheap": {
+          "candidate": "always_cheap",
+          "meets_target_on_validation": false,
+          "kind": "always",
+          "route": "cheap"
+        },
+        "always_expensive": {
+          "candidate": "always_expensive",
+          "meets_target_on_validation": true,
+          "kind": "always",
+          "route": "expensive"
+        },
+        "cascade": {
+          "candidate": "cascade",
+          "meets_target_on_validation": false,
+          "kind": "cascade",
+          "escalate_when": "cheap_output_invalid"
+        },
+        "sharpness": {
+          "candidate": "sharpness_below_p90",
+          "meets_target_on_validation": true,
+          "kind": "threshold",
+          "feature": "sharpness",
+          "threshold": 2920.6404709818344,
+          "expensive_when": "below"
+        },
+        "tree": {
+          "candidate": "tree_d2_l10_balanced",
+          "meets_target_on_validation": false,
+          "kind": "tree",
+          "root": {
+            "feature": "sharpness",
+            "threshold": 4.267375469207764,
+            "left": {
+              "feature": "sharpness",
+              "threshold": 3.855669140815735,
+              "left": {
+                "route": "expensive",
+                "samples": 71
+              },
+              "right": {
+                "route": "expensive",
+                "samples": 64
+              }
+            },
+            "right": {
+              "feature": "mean_brightness",
+              "threshold": 189.20342254638672,
+              "left": {
+                "route": "cheap",
+                "samples": 1285
+              },
+              "right": {
+                "route": "expensive",
+                "samples": 470
+              }
+            }
+          },
+          "fit": {
+            "max_depth": 2,
+            "min_samples_leaf": 10,
+            "class_weight": "balanced",
+            "training_rows": 1890,
+            "positive_labels": 337
+          }
+        }
+      }
+    }
+  }
+}
