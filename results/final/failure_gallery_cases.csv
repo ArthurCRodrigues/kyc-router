@@ -1,0 +1,6 @@
+split,observation_id,case
+validation,alb_id/50/template/blur/5,"OCR fails, VLM reads it (largest VLM-minus-OCR gap at blur 5)"
+test,alb_id/71/template/none/0,VLM writes Cyrillic letters into a Latin surname (26 of 27 views wrong)
+test,alb_id/15/template/jpeg/5,cascade keeps a valid-looking but wrong OCR answer (largest gap)
+test,alb_id/62/photo/none/0,both pipelines fail (fewest correct fields combined)
+test,alb_id/65/photo/none/0,real photo where OCR beats the VLM (largest gap)

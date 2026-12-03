@@ -1,0 +1,58 @@
+{
+  "selection_version": "vlm_selection_v1",
+  "purpose": "Choose the expensive-path vision-language model and prompt for contract v2 without touching test identities.",
+  "frozen_before_any_validation_scoring": true,
+  "candidates": {
+    "qwen3_vl_8b": {
+      "model_id": "Qwen/Qwen3-VL-8B-Instruct",
+      "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+      "license": "apache-2.0",
+      "precision": "bfloat16",
+      "prompt": "p2_en_compact"
+    },
+    "qwen3_vl_4b": {
+      "model_id": "Qwen/Qwen3-VL-4B-Instruct",
+      "revision": "ebb281ec70b05090aa6165b016eac8ec08e71b17",
+      "license": "apache-2.0",
+      "precision": "bfloat16",
+      "prompt": "p2_en_compact"
+    },
+    "glm_ocr": {
+      "model_id": "zai-org/GLM-OCR",
+      "revision": "2e85a62840ccac27daa451df36c736c4636b8628",
+      "license": "mit",
+      "precision": "bfloat16",
+      "prompt": "glm_official"
+    }
+  },
+  "prompts": {
+    "p1_en": "This image is an Albanian identity card. Read the printed values and return only a JSON object with exactly these keys:\n{schema}\nCopy every value exactly as it is printed on the card, keeping capitalization, accents, slashes and punctuation. Write dates exactly as printed. document_number is the card number. sex is the single printed letter. nationality is the complete printed nationality text. Output the JSON object only.",
+    "glm_official": "请按下列JSON格式输出图中信息:\n{schema}",
+    "p2_en_compact": "This image is an Albanian identity card. Read the printed values and return only a JSON object with exactly these keys:\n{schema}\nCopy every value exactly as it is printed on the card, keeping capitalization, accents, slashes and punctuation. Write dates exactly as printed. document_number is the card number. sex is the single printed letter. nationality is the complete printed nationality text. Output the JSON object only, on a single line, with no code fence and no extra spaces."
+  },
+  "prompt_revisions": {
+    "p2_en_compact": "Added after reading training outputs of p1_en (run outputs/vlm_selection/20261202T234547123909Z): p1_en was already 100% on clean training templates, but the reply was pretty-printed, indented JSON. The revision asks for single-line JSON to cut generated tokens, i.e. cost, not accuracy."
+  },
+  "generation": {
+    "do_sample": false,
+    "num_beams": 1,
+    "max_new_tokens": 256
+  },
+  "gpu": "L4",
+  "batch_size": 1,
+  "stages": {
+    "prompt_development": {
+      "split": "train",
+      "observations": "clean template and rectified photo of every training identity (140)",
+      "rule": "Prompts may be revised only after reading training outputs; every revision gets a new prompt id and is recorded in the selection report."
+    },
+    "selection": {
+      "split": "validation",
+      "observations": "all 405 validation observations (clean, 25 degradations, photo)",
+      "metric": "Macro Field EM on the 390 controlled template observations, as in Phase 5",
+      "rule": "Pick the most accurate candidate; if two are within 0.5 points, pick the faster. Fine-tune only if the chosen zero-shot candidate does not beat Always OCR (90.81%) on this metric."
+    }
+  },
+  "test_policy": "No test identity is rendered, run, or scored during selection.",
+  "prompt_development_decision": "Decided on training outputs only, before any validation scoring. Training runs 20261202T234547123909Z (p1_en, glm_official) and 20261203T000419134989Z (p2_en_compact). p2_en_compact kept the same training accuracy (8B 965/980 vs 966/980 correct fields; 4B 968/980 vs 965/980) and cut the 8B reply from 94 to 85.5 median generated tokens, so both Qwen candidates enter selection with p2_en_compact. The saving is small: field values, not whitespace, dominate the reply. GLM-OCR keeps its official prompt (84.69% clean / 83.06% photo on training) and still enters selection, as frozen."
+}

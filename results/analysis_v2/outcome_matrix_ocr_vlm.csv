@@ -1,0 +1,11 @@
+split,group,observations,document_both_correct,document_ocr_only,document_vlm_only,document_both_wrong,ocr_better,tie,vlm_better,field_both_correct,field_ocr_only,field_vlm_only,field_both_wrong
+train,controlled_template,1820,1424,46,330,20,50,1439,331,12302,53,363,22
+train,clean_template,70,62,1,7,0,1,62,7,482,1,7,0
+train,synthetic,1750,1362,45,323,20,49,1377,324,11820,52,356,22
+train,photo,70,57,1,5,7,3,61,6,473,3,6,8
+train,all,1890,1481,47,335,27,53,1500,337,12775,56,369,30
+validation,controlled_template,390,189,2,194,5,2,193,195,2476,3,246,5
+validation,clean_template,15,9,0,6,0,0,9,6,98,0,7,0
+validation,synthetic,375,180,2,188,5,2,184,189,2378,3,239,5
+validation,photo,15,8,0,6,1,0,9,6,95,1,9,0
+validation,all,405,197,2,200,6,2,202,201,2571,4,255,5

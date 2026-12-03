@@ -1,0 +1,29 @@
+{
+  "selection_version": "router_selection_v1",
+  "frozen_before_router_fitting": true,
+  "pairs": {
+    "v1_ocr_donut": {"pipelines": ["ocr", "donut"], "contract": "EXPERIMENT_DESIGN.md section 13"},
+    "v2_ocr_vlm": {"pipelines": ["ocr", "vlm"], "contract": "EXPERIMENT_DESIGN.md section 22.5"}
+  },
+  "rows": "all observations of the split (controlled templates and rectified photos)",
+  "fit_split": "train",
+  "selection_split": "validation",
+  "label": "expensive iff it has strictly more correct required fields than the cheap pipeline (ties to cheap)",
+  "objective": {
+    "max_points_below_stronger_fixed": 1.0,
+    "rule": "Within each router family, choose the lowest expensive-path usage whose validation Macro Field EM is >= stronger fixed - 1 point; if none qualifies, choose the highest Macro Field EM. Ties: higher EM, then candidate name."
+  },
+  "threshold": {
+    "feature": "sharpness",
+    "directions": ["below", "above"],
+    "training_percentiles": [1, 2, 5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 75, 80, 85, 90, 95, 98, 99]
+  },
+  "tree": {
+    "max_depth": [1, 2, 3, 4],
+    "min_samples_leaf": [5, 10, 20, 40],
+    "class_weight": [null, "balanced"]
+  },
+  "cascade": "Run OCR; escalate when the OCR output fails schema or semantic validation (contract 22.5).",
+  "seed": 2026,
+  "test_policy": "Policies are frozen in configs/router_policies_v1.json before the test split is unsealed."
+}

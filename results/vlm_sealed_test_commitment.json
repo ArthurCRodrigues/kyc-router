@@ -1,0 +1,7 @@
+{
+  "vlm_benchmark_run": "outputs/vlm_benchmark/20261203T005650756215Z",
+  "sealed_file": "sealed_test/records.jsonl",
+  "sha256": "e4ed10ab03dbf3dabb79c9571b0a53725c01c8d413cacde2dedcd8ef3a3c1613",
+  "rows": 405,
+  "rule": "Not opened or scored until every v1 and v2 routing policy is frozen (contract 22.7)."
+}

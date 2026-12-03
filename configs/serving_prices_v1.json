@@ -1,0 +1,21 @@
+{
+  "price_version": "serving_prices_v1",
+  "retrieved": "2026-12-03",
+  "purpose": "List prices used to estimate cost per 1,000 served requests (contract 22.6). Estimates, not invoices.",
+  "currency": "USD",
+  "modal_gpu_per_second": {
+    "T4": 0.000164,
+    "L4": 0.000222,
+    "A10G": 0.000306
+  },
+  "modal_gpu_source": "https://modal.com/pricing (GPU price only; the container's CPU and memory are billed on top and are omitted here)",
+  "modal_region_multiplier": {
+    "unpinned": 1.0,
+    "pinned_low": 1.25,
+    "pinned_high": 1.75,
+    "note": "Pinning a region (KYC_REGION=us-east) adds a multiplier. Public sources disagree on its value (1.25x to 1.75x), so cost tables report the unpinned price and this range."
+  },
+  "e2b_per_second": {"vcpu": 0.000014, "gib_memory": 0.0000045},
+  "e2b_node": {"vcpu": 4, "memory_gib": 4},
+  "e2b_source": "https://e2b.dev/pricing, as recorded in the sandbox skill reference (2026-11-27)"
+}

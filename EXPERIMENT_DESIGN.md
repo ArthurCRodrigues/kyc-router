@@ -3,7 +3,9 @@
 ## 1. Status and purpose
 
 This document defines version 1 of the experiment for the adaptive KYC router
-research project. It translates the broader roadmap in `PROJECT.md` into rules
+research project. **Version 2** ([section 22](#22-contract-version-2-2026-12-02),
+adopted 2026-12-02, before any test outcome was read) adds a vision-language-model
+pipeline and distributed serving. It leaves the v1 rules below in force. It translates the broader roadmap in `PROJECT.md` into rules
 that can be implemented and evaluated consistently.
 
 Phase 2 calibration is complete. Its delivered artifacts and validation are
@@ -93,6 +95,11 @@ The following are not part of v1:
 These features would confound the first recognition and routing result or add
 substantial implementation work without being necessary to answer the initial
 question.
+
+Contract v2 ([section 22](#22-contract-version-2-2026-12-02)) brings three of them
+into scope: confidence-style fallback (as an OCR-first cascade), load-aware
+routing with concurrent serving, and distributed serving across worker nodes.
+Distributed training remains excluded.
 
 ---
 
@@ -1055,3 +1062,131 @@ we can explain, without inventing new rules:
 
 Historical Phase 0 next step was image rectification and degradation calibration.
 For current phase status and next work, consult [PROJECT.md](PROJECT.md).
+
+---
+
+## 22. Contract version 2 (2026-12-02)
+
+Sections 1–21 define contract v1 and stay in force as written. Version 2 adds
+a third extraction path and turns the routing study into a distributed serving
+study. It was adopted after Phase 5 and **before any test outcome was read**,
+so no test result influenced it.
+
+### 22.1 Why a new version
+
+Two findings and one project decision forced the change:
+
+1. **The v1 expensive path is not more accurate.** On unseen validation
+   identities, Always Donut scored 88.64% Macro Field EM against Always OCR's
+   90.81% ([benchmark report](docs/experiments/degradation-benchmark.md)). OCR
+   is also cheaper, so the v1 objective (section 13.5) is met trivially by Always
+   OCR at 0% Donut. Routing would still raise accuracy, but the cost-saving
+   question the project was built to ask disappears.
+2. **Most routing headroom is content-driven** (61% of oracle gains on
+   validation). A stronger reader, rather than a better image-quality router, is
+   the direct way to recover those fields.
+3. **The project owner defined the project as a distributed-systems study.**
+   Routing must dispatch requests to separate worker nodes over a network, and
+   network cost must be measured as a first-class result.
+
+Section 18 says a routing-objective change creates a new contract version. This
+is that version.
+
+### 22.2 What does not change
+
+The dataset, document type, identity key, split manifest, canonical input,
+seven required fields, normalization, metrics, degradation ladder, quality
+features (`quality_v1`), the frozen `ocr_v1` and `donut_v1` pipelines, the Phase 5
+observation plan, and the sealed-test policy are all unchanged. Phase 5 records
+are reused, not rerun.
+
+### 22.3 Third pipeline: an instruction-following vision-language model
+
+```text
+canonical image
+    -> chat template + frozen prompt (JSON schema of the seven fields)
+    -> vision-language model (generation)
+    -> strict JSON parser (no repair)
+    -> shared normalization and validators
+    -> canonical JSON
+```
+
+- The model and prompt are chosen by the procedure frozen in
+  [`configs/vlm_selection_v1.json`](configs/vlm_selection_v1.json): prompt
+  development on training identities only, then selection on validation.
+- Zero-shot use comes first. Fine-tuning on training identities is allowed only
+  if the selected zero-shot model does not beat Always OCR on validation, and
+  then checkpoints are selected on validation as in section 15.
+- The frozen result is `vlm_v1`, described by a manifest that pins the model
+  revision, prompt, precision, decoding, and weight hashes.
+- Fair-comparison rules (section 9.3) apply, except hardware: the VLM needs a
+  GPU larger than the project's consumer GPU. Every latency is therefore
+  reported **with the hardware it was measured on**, and no cross-hardware
+  latency is presented as a like-for-like model comparison.
+- A pretrained model may have seen MIDV-2020 images during pretraining. This
+  cannot be ruled out and must be stated with every VLM accuracy claim.
+
+### 22.4 Research question v2
+
+> Can a distributed document-processing system route identity cards between a
+> cheap OCR worker and an expensive vision-language-model worker, preserving
+> most of the stronger fixed pipeline's field accuracy while reducing use of the
+> expensive path, and what does that routing do to tail latency, throughput, and
+> network cost under load?
+
+The v1 OCR-versus-Donut routing study is still completed and reported. It is
+the historical v1 result.
+
+### 22.5 Routing under v2
+
+- **Routes:** `ocr` (cheap) and `vlm` (expensive). The label, oracle, objective,
+  and metrics of sections 13.3–13.6 apply with Donut replaced by the VLM:
+  `VLM if the VLM has more correct required fields than OCR, else OCR`, ties to
+  OCR, and the target is Macro Field EM at most one point below the stronger
+  fixed pipeline while minimizing VLM usage.
+- **Router inputs:** the five `quality_v1` features, as in v1. Version 2 also
+  permits an **OCR-first cascade**, which runs OCR, inspects only
+  runtime-observable OCR output (schema and semantic validation), and escalates to
+  the VLM when it fails. A cascade pays for OCR on every request, and that cost
+  is counted.
+- **Load-aware routing** (deferred in v1) is permitted in the serving phase. It
+  may observe worker queue depth and recent latency, never correctness.
+
+### 22.6 Serving contract
+
+- **Nodes:** a gateway that computes features and routes; one or more OCR
+  workers; one or more VLM workers; and a load generator that runs on a separate
+  node from the gateway. Workers run on cloud GPUs (Modal); CPU nodes may come
+  from the sandbox providers. Every run records the providers, GPU types, regions
+  where known, and software versions of all nodes.
+- **Pinned capacity:** during an experiment, worker pools have a fixed size and
+  stay warm. Provider autoscaling must not add capacity silently, because it
+  would hide queueing. Cold starts are measured separately.
+- **Exact inputs:** images travel in a lossless encoding. A served request must
+  reproduce the benchmark output for the same observation (a parity check
+  precedes every load experiment).
+- **Timing boundaries:** only differences of timestamps taken on the same clock
+  are used. The client measures end-to-end latency. The gateway measures feature
+  time, routing time, and each upstream call. Workers measure queue wait,
+  inference, and handler time. Network-plus-serialization time is the upstream
+  call duration minus the worker's handler time, both from the same request.
+- **Reported per run:** p50, p95, and p99 end-to-end latency, throughput, error
+  and timeout rate, route distribution, per-node queue wait and utilization,
+  payload bytes, and an estimated cost per 1,000 requests from list prices.
+
+### 22.7 Procedure and the sealed test split
+
+1. Select and freeze `vlm_v1` (train and validation only).
+2. Run `vlm_v1` on all 2,700 benchmark observations, re-rendered remotely from
+   the same canonical bases and checked against Phase 5 pixel hashes. Test
+   records are sealed by hash as in Phase 5.
+3. Fit routers for both pairs (v1: OCR/Donut, v2: OCR/VLM) on training rows,
+   select on validation rows, and freeze every policy.
+4. Unseal the test split once and evaluate all frozen policies.
+5. Serving and load experiments may then use test observations as their
+   workload, because nothing is selected on them. Load-aware parameters are
+   chosen on a validation workload.
+
+Section 19's interpretation boundaries still apply, with one addition: serving
+results describe the specific providers, regions, and GPU types used, at the
+time they were measured.
