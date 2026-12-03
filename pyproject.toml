@@ -30,6 +30,18 @@ research = [
   "ipykernel>=7.3,<8",
   "psutil>=7.2,<8",
 ]
+# Contract v2 (EXPERIMENT_DESIGN.md section 22).
+routing = [
+  "scikit-learn>=1.9,<1.10",          # fitting decision-tree routers; frozen policies need only JSON
+]
+serving = [
+  "fastapi>=0.165,<0.166",
+  "uvicorn>=0.55,<0.56",
+  "httpx>=0.29,<0.30",
+]
+remote = [
+  "modal>=1.7,<1.8",                  # Modal GPU workers and remote experiments
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

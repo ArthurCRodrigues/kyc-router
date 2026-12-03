@@ -1,0 +1,17 @@
+# Contract v2 (Phases 5b-8) direct environment record; not a portable full transitive lockfile.
+# Local machine: Python 3.14.10, same core versions as Phase 5 (see phase5-recorded.txt).
+# New extras in pyproject.toml: routing, serving, remote.
+scikit-learn==1.9.1
+fastapi==0.165.0
+uvicorn==0.55.0
+httpx==0.29.0
+modal==1.7.0
+#
+# Remote environments (recorded, not installed locally):
+# - Modal GPU image (experiments/modal_runtime.py): Python 3.13, torch 2.14.1+cu130,
+#   transformers 5.19.0, plus fastapi 0.165.0 for the worker endpoints.
+#   Deploy client for serialized worker functions: `uv run -p 3.13 --no-project --with modal==1.7.0`.
+# - E2B template cc-kyc-node (experiments/serving_cluster.py): python:3.13 image, numpy 2.5.3,
+#   opencv-python-headless 5.0.0.93, pandas 3.0.5, fastapi 0.165.0, uvicorn 0.55.0, httpx 0.29.0;
+#   4 vCPU / 4 GiB.
+# - Local driver of the E2B nodes: uv inline script with e2b 2.66.0 and httpx 0.29.0.

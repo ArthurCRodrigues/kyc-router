@@ -1,0 +1,15 @@
+split,capture_condition,observations,field_samples,ocr_correct_fields,donut_correct_fields,vlm_correct_fields
+train,cloth background,9,63,63,63,63
+train,highlights/reflections,7,49,41,49,40
+train,keyboard background,7,49,49,49,49
+train,low light,11,77,77,77,77
+train,outdoors,9,63,63,61,62
+train,projective distortion,13,91,89,91,90
+train,table background,6,42,42,42,42
+train,text background,8,56,52,56,56
+validation,cloth background,1,7,7,6,7
+validation,keyboard background,3,21,19,18,21
+validation,low light,2,14,14,13,14
+validation,projective distortion,5,35,30,33,35
+validation,table background,3,21,19,17,20
+validation,text background,1,7,7,7,7
