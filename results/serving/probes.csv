@@ -1,0 +1,57 @@
+session,run,hop,target,bytes,count,median,min,max
+e0-network,probe-idle6s,client->gateway,gateway,0,10,131.84592799962047,129.70918800056097,133.83582400001615
+e0-network,probe-idle6s,client->gateway,gateway,1000000,10,502.257777000068,493.99046399958024,746.4452770000207
+e0-network,probe-idle6s,curl dns,client->gateway,0,5,33.76,7.4559999999999995,110.553
+e0-network,probe-idle6s,curl dns,gateway->https://arthurcrodrigues--kyc-ocr-a.us-east.modal.run,0,5,6.5120000000000005,2.5959999999999996,7.721
+e0-network,probe-idle6s,curl dns,gateway->https://arthurcrodrigues--kyc-vlm-a.us-east.modal.run,0,5,2.9979999999999998,2.097,6.301
+e0-network,probe-idle6s,curl first_byte,client->gateway,0,5,176.412,155.392,254.391
+e0-network,probe-idle6s,curl first_byte,gateway->https://arthurcrodrigues--kyc-ocr-a.us-east.modal.run,0,5,60.742999999999995,50.224,191.521
+e0-network,probe-idle6s,curl first_byte,gateway->https://arthurcrodrigues--kyc-vlm-a.us-east.modal.run,0,5,73.124,62.582,76.41000000000001
+e0-network,probe-idle6s,curl tcp,client->gateway,0,5,33.903999999999996,7.6899999999999995,110.908
+e0-network,probe-idle6s,curl tcp,gateway->https://arthurcrodrigues--kyc-ocr-a.us-east.modal.run,0,5,6.768,2.821,7.962999999999999
+e0-network,probe-idle6s,curl tcp,gateway->https://arthurcrodrigues--kyc-vlm-a.us-east.modal.run,0,5,3.196,2.323,6.526
+e0-network,probe-idle6s,curl tls,client->gateway,0,5,44.739000000000004,20.453,123.423
+e0-network,probe-idle6s,curl tls,gateway->https://arthurcrodrigues--kyc-ocr-a.us-east.modal.run,0,5,20.23,15.918000000000001,22.339000000000002
+e0-network,probe-idle6s,curl tls,gateway->https://arthurcrodrigues--kyc-vlm-a.us-east.modal.run,0,5,16.461,11.26,19.907999999999998
+e0-network,probe-idle6s,curl total,client->gateway,0,5,176.47899999999998,155.445,254.45800000000003
+e0-network,probe-idle6s,curl total,gateway->https://arthurcrodrigues--kyc-ocr-a.us-east.modal.run,0,5,61.608000000000004,50.309,192.238
+e0-network,probe-idle6s,curl total,gateway->https://arthurcrodrigues--kyc-vlm-a.us-east.modal.run,0,5,73.25800000000001,62.66,77.501
+e0-network,probe-idle6s,gateway->worker,https://arthurcrodrigues--kyc-ocr-a.us-east.modal.run,0,9,64.97145299954354,53.865235000102984,145.2988309997636
+e0-network,probe-idle6s,gateway->worker,https://arthurcrodrigues--kyc-ocr-a.us-east.modal.run,1000000,9,57.730227999400086,46.82127300020511,80.02171400039515
+e0-network,probe-idle6s,gateway->worker,https://arthurcrodrigues--kyc-vlm-a.us-east.modal.run,0,9,75.39838200000304,64.86991399970066,131.1199819997455
+e0-network,probe-idle6s,gateway->worker,https://arthurcrodrigues--kyc-vlm-a.us-east.modal.run,1000000,9,75.92659500051013,65.18297599996004,109.7217580004326
+e0-network,probe-main,client->gateway,gateway,0,20,130.4708185000436,128.791951999915,297.1121520000679
+e0-network,probe-main,client->gateway,gateway,100000,20,322.02579200003356,317.36603700005617,327.58687799992003
+e0-network,probe-main,client->gateway,gateway,1000000,20,502.5518834999616,378.0177400000184,523.319999000023
+e0-network,probe-main,client->gateway,gateway,2000000,20,561.4593524999805,256.2083249999887,570.7766430000447
+e0-network,probe-main,curl dns,client->gateway,0,5,22.072000000000003,1.555,52.782999999999994
+e0-network,probe-main,curl dns,gateway->https://arthurcrodrigues--kyc-ocr-a.us-east.modal.run,0,5,6.856,6.305,28.915
+e0-network,probe-main,curl dns,gateway->https://arthurcrodrigues--kyc-vlm-a.us-east.modal.run,0,5,19.529999999999998,7.144,42.699
+e0-network,probe-main,curl first_byte,client->gateway,0,5,165.187,139.989,192.265
+e0-network,probe-main,curl first_byte,gateway->https://arthurcrodrigues--kyc-ocr-a.us-east.modal.run,0,5,60.321,53.153,76.434
+e0-network,probe-main,curl first_byte,gateway->https://arthurcrodrigues--kyc-vlm-a.us-east.modal.run,0,5,93.298,72.485,112.076
+e0-network,probe-main,curl tcp,client->gateway,0,5,22.290999999999997,1.724,52.98
+e0-network,probe-main,curl tcp,gateway->https://arthurcrodrigues--kyc-ocr-a.us-east.modal.run,0,5,7.101,6.539,29.073999999999998
+e0-network,probe-main,curl tcp,gateway->https://arthurcrodrigues--kyc-vlm-a.us-east.modal.run,0,5,19.717,7.31,42.941
+e0-network,probe-main,curl tls,client->gateway,0,5,32.309999999999995,11.9,63.934000000000005
+e0-network,probe-main,curl tls,gateway->https://arthurcrodrigues--kyc-ocr-a.us-east.modal.run,0,5,21.013,19.954,42.353
+e0-network,probe-main,curl tls,gateway->https://arthurcrodrigues--kyc-vlm-a.us-east.modal.run,0,5,32.417,20.054,55.773
+e0-network,probe-main,curl total,client->gateway,0,5,165.265,140.074,192.336
+e0-network,probe-main,curl total,gateway->https://arthurcrodrigues--kyc-ocr-a.us-east.modal.run,0,5,60.574000000000005,53.311,76.606
+e0-network,probe-main,curl total,gateway->https://arthurcrodrigues--kyc-vlm-a.us-east.modal.run,0,5,98.088,85.18599999999999,112.183
+e0-network,probe-main,gateway->worker,https://arthurcrodrigues--kyc-ocr-a.us-east.modal.run,0,19,38.54205100005004,31.8282619999124,55.038145000061434
+e0-network,probe-main,gateway->worker,https://arthurcrodrigues--kyc-ocr-a.us-east.modal.run,100000,19,37.07827000006603,33.2598000000317,45.41639399999298
+e0-network,probe-main,gateway->worker,https://arthurcrodrigues--kyc-ocr-a.us-east.modal.run,1000000,19,35.056824999962544,32.065712999937546,45.673368000038295
+e0-network,probe-main,gateway->worker,https://arthurcrodrigues--kyc-ocr-a.us-east.modal.run,2000000,19,35.87725899998162,32.419417999925315,61.96169499999371
+e0-network,probe-main,gateway->worker,https://arthurcrodrigues--kyc-vlm-a.us-east.modal.run,0,19,54.386362000030886,52.39944399997398,77.95043500004795
+e0-network,probe-main,gateway->worker,https://arthurcrodrigues--kyc-vlm-a.us-east.modal.run,100000,19,57.09671699997898,52.90211400000544,79.588346999941
+e0-network,probe-main,gateway->worker,https://arthurcrodrigues--kyc-vlm-a.us-east.modal.run,1000000,19,63.05374000001507,59.136592000044175,72.63415799999962
+e0-network,probe-main,gateway->worker,https://arthurcrodrigues--kyc-vlm-a.us-east.modal.run,2000000,19,62.18414499997493,58.4981389999939,69.09608899999853
+smoke,probe-ocr-only,client->gateway,gateway,0,10,135.76552950000575,132.1863689999958,314.6679959999972
+smoke,probe-ocr-only,client->gateway,gateway,100000,10,328.21912250000196,199.92606399999602,488.1517370000097
+smoke,probe-ocr-only,client->gateway,gateway,1000000,10,507.08692100000263,495.78309999999703,518.6744230000073
+smoke,probe-ocr-only,client->gateway,gateway,2000000,10,565.560773999998,558.1493560000013,576.1554989999951
+smoke,probe-ocr-only,gateway->worker,https://arthurcrodrigues--kyc-ocr-a.us-east.modal.run,0,18,257.3272505000084,252.43750400001375,296.92491799998777
+smoke,probe-ocr-only,gateway->worker,https://arthurcrodrigues--kyc-ocr-a.us-east.modal.run,100000,18,258.4022235000027,250.909974999999,313.78589400001283
+smoke,probe-ocr-only,gateway->worker,https://arthurcrodrigues--kyc-ocr-a.us-east.modal.run,1000000,18,255.25435800000196,251.97790200000725,262.59718799998666
+smoke,probe-ocr-only,gateway->worker,https://arthurcrodrigues--kyc-ocr-a.us-east.modal.run,2000000,18,256.28353550000327,251.02890899999863,264.6674319999818

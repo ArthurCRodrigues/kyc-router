@@ -1,0 +1,55 @@
+{
+  "experiment_version": "serving_experiments_v1",
+  "written": "2026-12-03",
+  "status": "Declared before any E3-E6 load run. E0, E1 and the placement smoke runs had already been executed; they are infrastructure measurements and choose nothing that E3-E6 evaluate.",
+  "contract": "EXPERIMENT_DESIGN.md section 22.6 and 22.7",
+  "topology": {
+    "load_generator": "E2B sandbox, 4 vCPU / 4 GiB, template cc-kyc-node",
+    "gateway": "E2B sandbox, 4 vCPU / 4 GiB, one uvicorn process",
+    "ocr_workers": "Modal T4, region us-east, one container each (min = max = 1)",
+    "vlm_workers": "Modal L4 (vlm_a, vlm_b) and A10G (vlm_x), region us-east, one container each",
+    "client_to_gateway": "HTTPS through the E2B ingress with its access token",
+    "gateway_to_workers": "HTTPS to Modal web endpoints with the shared worker token"
+  },
+  "wire_encoding": "png1 for every load experiment (the frozen workload encoding); E1 compares encodings separately",
+  "parity_rule": "Every successful response is compared with the benchmark record of the same observation and pipeline; any mismatch is reported, never dropped.",
+  "experiments": {
+    "E0_network": "Per-hop probes: client->gateway /echo and gateway->worker /echo at 0, 0.1, 1 and 2 MB, plus curl DNS/TCP/TLS/first-byte phases, with every deployment.",
+    "E1_wire": "Same 40 validation cards in raw, zlib, png1, png3, png9, webp; closed loop, concurrency 1, always cheap.",
+    "E3_concurrency": {
+      "workload": "test-png1 (405 observations, seed-2026 order)",
+      "deployment": "1 OCR node (ocr_a) + 1 VLM node (vlm_a)",
+      "policies": ["always_cheap", "always_expensive", "selected tree (v2)", "selected threshold (v2)", "cascade (v2)"],
+      "mode": "closed loop",
+      "concurrency": [1, 2, 4, 8],
+      "requests_per_point": "60 measured after 4 warm-up; always_expensive uses 30 measured after 2 warm-up because one L4 serves about 0.2 requests/s",
+      "reports": "p50/p95/p99, throughput, route shares, queue wait per pool, served accuracy, cost per 1,000 requests"
+    },
+    "E4_shedding": {
+      "selection_workload": "validation-png1",
+      "confirmation_workload": "test-png1",
+      "policy": "the v2 policy E3 serves with the highest served accuracy among the non-fixed policies",
+      "mode": "open loop, Poisson",
+      "rate_rule": "rate = 1.5 x (measured VLM-node service rate) / (policy's validation expensive share), capped at 80% of the OCR node's measured service rate",
+      "limits": [null, 1, 2, 4],
+      "selection_rule": "On validation, choose the limit with the lowest p95 whose served Macro Field EM is at most 1 point below the no-shedding run; ties to the larger limit. Then run no-shedding and the chosen limit once on test.",
+      "requests": "120 measured after 10 warm-up per run"
+    },
+    "E5_balancing": {
+      "deployment": "VLM pool of vlm_a (L4) + vlm_x (A10G), heterogeneous on purpose",
+      "policy": "always_expensive",
+      "balancers": ["round_robin", "least_outstanding"],
+      "mode": "closed loop, concurrency 6",
+      "requests": "48 measured after 4 warm-up per balancer",
+      "parity_note": "A10G outputs are compared with L4 benchmark records; a different GPU may change generated tokens, and any change is reported."
+    },
+    "E6_failure": {
+      "deployment": "VLM pool of vlm_a + vlm_x, vlm_x in its own Modal app",
+      "policy": "always_expensive with fallback_to_cheap = true",
+      "procedure": "closed loop concurrency 4; stop the vlm_x app about one third into the run",
+      "reports": "error rate, fallbacks, latency before and after the failure"
+    },
+    "E7_cold_start": "experiments/cold_start.py: ocr_a and vlm_a, 2 repeats each, while no other GPU work is running."
+  },
+  "budget_usd": "about 10 at list prices; experiments stop early if Modal spend passes 20"
+}

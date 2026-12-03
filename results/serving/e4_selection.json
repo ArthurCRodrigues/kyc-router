@@ -1,0 +1,121 @@
+{
+  "policy": "sharpness",
+  "rule": "lowest p95 with served EM >= no-shedding - 1 point; ties to larger limit",
+  "no_shedding_em": 0.9773809523809524,
+  "floor": 0.9673809523809523,
+  "chosen_limit": "none",
+  "validation_runs": [
+    {
+      "limit": "1",
+      "ok": 120,
+      "p50_ms": 1197.6283927733675,
+      "p95_ms": 6061.238806096253,
+      "p99_ms": 6175.102647748499,
+      "expensive_share": 0.3583333333333333,
+      "shed": 66,
+      "served_macro_field_em": 0.9357142857142856,
+      "served_scored": 120
+    },
+    {
+      "limit": "2",
+      "ok": 120,
+      "p50_ms": 5795.342075975896,
+      "p95_ms": 10491.362162403402,
+      "p99_ms": 11007.90653830274,
+      "expensive_share": 0.5416666666666666,
+      "shed": 44,
+      "served_macro_field_em": 0.9535714285714286,
+      "served_scored": 120
+    },
+    {
+      "limit": "4",
+      "ok": 120,
+      "p50_ms": 14948.229240985256,
+      "p95_ms": 20985.08306762669,
+      "p99_ms": 21778.672637930205,
+      "expensive_share": 0.6083333333333333,
+      "shed": 36,
+      "served_macro_field_em": 0.9595238095238096,
+      "served_scored": 120
+    },
+    {
+      "limit": "none",
+      "ok": 120,
+      "p50_ms": 89034.09382481323,
+      "p95_ms": 151249.63315106175,
+      "p99_ms": 151626.66942496473,
+      "expensive_share": 0.7666666666666667,
+      "shed": 0,
+      "served_macro_field_em": 0.9773809523809524,
+      "served_scored": 120
+    }
+  ],
+  "sensitivity": [
+    {
+      "session": "e4-shedding",
+      "run": "sharpness-limit-1",
+      "cards": 120,
+      "fallbacks": 0,
+      "min_fallback_latency_ms": null,
+      "intended_vlm_share": 0.9083333333333333,
+      "intended_policy_em": 0.986904761904762,
+      "always_ocr_em": 0.8988095238095238,
+      "always_vlm_em": 0.9952380952380953
+    },
+    {
+      "session": "e4-shedding",
+      "run": "sharpness-limit-2",
+      "cards": 120,
+      "fallbacks": 0,
+      "min_fallback_latency_ms": null,
+      "intended_vlm_share": 0.9083333333333333,
+      "intended_policy_em": 0.986904761904762,
+      "always_ocr_em": 0.8988095238095238,
+      "always_vlm_em": 0.9952380952380953
+    },
+    {
+      "session": "e4-shedding",
+      "run": "sharpness-limit-4",
+      "cards": 120,
+      "fallbacks": 0,
+      "min_fallback_latency_ms": null,
+      "intended_vlm_share": 0.9083333333333333,
+      "intended_policy_em": 0.986904761904762,
+      "always_ocr_em": 0.8988095238095238,
+      "always_vlm_em": 0.9952380952380953
+    },
+    {
+      "session": "e4-shedding",
+      "run": "sharpness-limit-none",
+      "cards": 120,
+      "fallbacks": 17,
+      "min_fallback_latency_ms": 150848.8553411853,
+      "intended_vlm_share": 0.9083333333333333,
+      "intended_policy_em": 0.986904761904762,
+      "always_ocr_em": 0.8988095238095238,
+      "always_vlm_em": 0.9952380952380953
+    },
+    {
+      "session": "e4-shedding-test",
+      "run": "sharpness-limit-1",
+      "cards": 120,
+      "fallbacks": 0,
+      "min_fallback_latency_ms": null,
+      "intended_vlm_share": 0.9166666666666666,
+      "intended_policy_em": 0.975,
+      "always_ocr_em": 0.9571428571428572,
+      "always_vlm_em": 0.9797619047619047
+    },
+    {
+      "session": "e4-shedding-test",
+      "run": "sharpness-limit-none",
+      "cards": 120,
+      "fallbacks": 31,
+      "min_fallback_latency_ms": 150833.45544318308,
+      "intended_vlm_share": 0.9166666666666666,
+      "intended_policy_em": 0.975,
+      "always_ocr_em": 0.9571428571428572,
+      "always_vlm_em": 0.9797619047619047
+    }
+  ]
+}
