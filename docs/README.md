@@ -17,6 +17,16 @@ those purposes.
 - [Phase 5 — Benchmark dataset](phases/phase-5.md): frozen quality features, both
   pipelines on 2,700 clean/degraded/photo observations, oracle and complementarity
   on train/validation, sealed test records.
+- [Phase 5b — A stronger expensive path](phases/phase-5b.md) (contract v2): a
+  zero-shot VLM selected by a frozen rule, frozen as `vlm_v1`, and benchmarked on
+  the same 2,700 observations.
+- [Phase 6 — Router](phases/phase-6.md): threshold, tree, and cascade policies for
+  both pairs, fit on train, selected on validation, frozen, then tested once.
+- [Phase 7 — Distributed serving](phases/phase-7.md): gateway, OCR, and VLM nodes
+  on two providers; network, queues, load shedding, a hidden platform timeout,
+  and balancing across unequal GPUs (failure and cold-start runs not executed).
+- [Phase 8 — Final write-up](phases/phase-8.md): the main comparison, regimes,
+  ablations, failure gallery, and the project's final statement.
 
 Phase 0 decisions live in the experimental contract. Phase 1's investigation is
 the executed [dataset notebook](../notebooks/01_explore_midv.ipynb); no duplicate
@@ -33,6 +43,11 @@ weights, actual comparison evidence, and reusable whole-image inference. The
 Phase 5's executed [benchmark workshop](../notebooks/06_benchmark_analysis.ipynb)
 reads only the tracked benchmark tables, so it runs without models or data.
 
+Contract v2 has two executed workshops that read only tracked tables:
+[07](../notebooks/07_vlm_and_routing.ipynb) (VLM, routing labels, frozen routers,
+the test evaluation) and [08](../notebooks/08_serving_and_final.ipynb) (one
+request taken apart, probes, queues, served comparison, final statement).
+
 ## Use and maintain the code
 
 - [Application architecture](architecture.md): the small package, its input
@@ -43,6 +58,11 @@ reads only the tracked benchmark tables, so it runs without models or data.
   whole-image API, structural failures, scoring, CPU/GPU, and reproduction.
 - [Benchmark usage](guides/benchmark-usage.md): the `results/` tables and their
   columns, which columns a router may use, rebuilding, and the sealed-test rules.
+- [Modal usage](guides/modal-usage.md): account setup, the GPU image and volumes,
+  remote experiments, deploying and stopping serving nodes, region pinning, prices,
+  and pitfalls. The E2B CPU nodes are driven by
+  [`serving_cluster.py`](../experiments/serving_cluster.py); its docstring lists
+  every command.
 
 ## Experiment evidence
 
@@ -58,6 +78,12 @@ These reports describe named runs, not whichever model happens to be loaded now.
 | [OCR/Donut comparison](experiments/ocr-donut-comparison.md) | How do fixed-path accuracy, failures, matched latency, memory, and source/reload parity compare? | [05d](../notebooks/05d_donut_evaluation.ipynb) |
 | [Quality-feature calibration](experiments/quality-feature-calibration.md) | What do "very dark" and "nearly saturated" mean, frozen without outcomes or test pixels? | [script](../experiments/calibrate_quality_features.py) |
 | [Degradation benchmark](experiments/degradation-benchmark.md) | Where does each pipeline win across clean, degraded, and real inputs, and how much could a perfect router gain? | [06](../notebooks/06_benchmark_analysis.ipynb) |
+| [Modal feasibility](experiments/modal-feasibility.md) | Can a remote GPU reproduce the frozen pipelines exactly, and what does the network cost? | [script](../experiments/modal_feasibility.py) |
+| [VLM selection](experiments/vlm-selection.md) | Which zero-shot VLM and prompt become `vlm_v1`, by a rule frozen in advance? | [script](../experiments/vlm_selection.py) |
+| [VLM benchmark](experiments/vlm-benchmark.md) | Where does the VLM beat OCR, how much routing room remains, and what does it cost? Includes the test split after unseal | [07](../notebooks/07_vlm_and_routing.ipynb) |
+| [Routing](experiments/routing.md) | Which policies were frozen for each pair, and how did they do on the one-time test? | [07](../notebooks/07_vlm_and_routing.ipynb) |
+| [Distributed serving](experiments/distributed-serving.md) | What do network, placement, queues, shedding, and balancing do to the served router? (E6 failure and E7 cold start not run) | [08](../notebooks/08_serving_and_final.ipynb) |
+| [Final evaluation](experiments/final-evaluation.md) | Where does routing pay, when does each reader break, what do ablations and failures show? (post-test analysis) | [08](../notebooks/08_serving_and_final.ipynb) |
 
 The resource lab is a bounded curiosity experiment. Its faster variants are not
 automatically adopted, and it does not replace the later model-comparison or
@@ -92,6 +118,17 @@ to finish before trying anything.
 10. [Trustworthy benchmark evidence](learning/benchmark-evidence.md): correlated
     rows and the identity bootstrap, in-sample optimism, sealed holdouts and hash
     commitments, and measuring once to analyze many times.
+11. [Vision-language models](learning/vision-language-models.md): vision encoder,
+    projector, image tokens, chat templates, zero-shot JSON extraction, greedy
+    decoding, strict parsing, contamination, and hallucination.
+12. [Routing policies](learning/routing-policies.md): thresholds, CART trees,
+    cheap-first cascades, fit/select/test, the one-point objective, oracle
+    agreement, and in-sample label bias.
+13. [Distributed serving](learning/distributed-serving.md): nodes, the anatomy of
+    an HTTPS request, ingress proxies and placement, one clock per measurement,
+    queues and percentiles, routed capacity, closed- and open-loop load,
+    balancing across unequal GPUs, shedding, fallback, hidden timeouts, and cold
+    starts.
 
 The [Phase 3 workshop plan](workshops/phase-3.md) records the learning sequence,
 guardrails, delegation history, and review prompts. Foundations and pipeline
@@ -127,12 +164,19 @@ purpose, then link it here and from its phase record.
   earlier results were obtained.
 - Reports identify the run, input/split boundary, model/settings, timing boundary,
   raw counts, limitations, and reproduction command. Development validation is
-  not presented as untouched final test evidence. The test split stays sealed
-  until the later authorized comparison.
+  not presented as untouched final test evidence. The test split stayed sealed
+  until the authorized one-time comparison.
 - The Phase 5 benchmark tables are tracked in `results/` because later phases
   consume them without rerunning models. They cover train/validation only. Test
   records stay in the ignored run directory, committed by hash; see
   [benchmark usage](guides/benchmark-usage.md#the-sealed-test-split).
+- The test split was unsealed once, on 2026-12-03, after every routing policy
+  was frozen ([unseal record](../results/test/unseal_record.json)). Test-derived
+  tables live in `results/test/` and `results/final/`. Anything computed from
+  them afterwards is labelled post-test analysis and changes no frozen policy.
+- Serving runs write raw per-request records to ignored `outputs/serving/`;
+  `experiments/analyze_serving.py` turns them into the tracked
+  `results/serving/` tables and `docs/figures/phase7/`.
 - Large weights and raw runs live locally in ignored `checkpoints/` and
   `outputs/` directories. Links to them work only when those artifacts are
   present; a fresh clone does not include trained weights or the MIDV dataset.

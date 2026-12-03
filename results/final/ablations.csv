@@ -1,0 +1,13 @@
+ablation,how,candidate,meets_rule_on_selection_data,split,macro_field_em,correct_fields,expensive_usage,mean_latency_ms
+frozen tree (all five features),"train labels, selected on validation",tree_d2_l10_balanced,False,validation,0.9481481481481481,2688.0,0.32592592592592595,1540.03042808889
+frozen tree (all five features),"train labels, selected on validation",tree_d2_l10_balanced,False,test,0.9675485008818342,2743.0,0.3012345679012346,1454.7784109950603
+tree without sharpness,"train labels, selected on validation",tree_d1_l10_balanced,False,validation,0.9820105820105819,2784.0,0.7506172839506173,3171.8029349654316
+tree without sharpness,"train labels, selected on validation",tree_d1_l10_balanced,False,test,0.9700176366843032,2750.0,0.745679012345679,3170.1458590518605
+tree on honest labels,"validation labels, identity-grouped 5-fold CV",tree_d1_l10_balanced,False,validation (5-fold CV),0.9749559082892416,,0.6691358024691358,
+tree on honest labels,"validation labels, identity-grouped 5-fold CV",tree_d1_l10_balanced,False,test,0.964373897707231,2734.0,0.7061728395061728,3022.510006404944
+reference: always_cheap,frozen,always_cheap,,validation,0.908289241622575,2575.0,0.0,294.45537683209966
+reference: always_expensive,frozen,always_expensive,,validation,0.9968253968253968,2826.0,1.0,4119.230571422222
+reference: cascade,frozen,cascade,,validation,0.926984126984127,2628.0,0.08148148148148149,628.824358138273
+reference: always_cheap,frozen,always_cheap,,test,0.9559082892416225,2710.0,0.0,295.77496668889023
+reference: always_expensive,frozen,always_expensive,,test,0.9749559082892415,2764.0,1.0,4143.0830012592605
+reference: cascade,frozen,cascade,,test,0.9675485008818342,2743.0,0.08395061728395062,635.3934535851868

@@ -1,6 +1,6 @@
 # Application architecture
 
-## Decision: a small Python package, two frozen extraction paths
+## Decision: a small Python package, three frozen extraction paths, and a small service
 
 Phase 3 established the installable [`kyc_router`](../src/kyc_router/) package;
 Phase 4 adds verified whole-card Donut inference and tagged-sequence parsing.
@@ -60,6 +60,11 @@ neither extractor uses a lookup table or correction fallback.
 | [`degradation.py`](../src/kyc_router/degradation.py) | Phase 5: the frozen Phase 2 blur/downsampling/JPEG/exposure ladders, one family at a time, with contract metadata |
 | [`quality.py`](../src/kyc_router/quality.py) | Phase 5: the five router-observable image-quality features and their CPU cost |
 | [`oracle.py`](../src/kyc_router/oracle.py) | Phase 5: offline routing label, oracle, outcome categories, route-strategy scoring, identity bootstrap |
+| [`vlm.py`](../src/kyc_router/vlm.py) | Contract v2: frozen prompt, chat template, greedy generation, strict JSON parse, shared normalize/validate for `vlm_v1` |
+| [`routing.py`](../src/kyc_router/routing.py) | Phase 6: JSON routing policies (`always`, `threshold`, `tree`, `cascade`), one-request `route`, offline `predict_expensive`/`summarize_route`, tree conversion |
+| [`serving/wire.py`](../src/kyc_router/serving/wire.py) | Phase 7: lossless image encodings (raw, zlib, PNG levels, WebP lossless) and timed decode |
+| [`serving/worker.py`](../src/kyc_router/serving/worker.py) | Phase 7: one pipeline behind HTTP: explicit FIFO slot, queue-wait/service/handler timing, token check, `/echo` probe |
+| [`serving/gateway.py`](../src/kyc_router/serving/gateway.py) | Phase 7: decode, features, policy, pool balancing, load-aware shedding, cascade, fallback, per-hop network accounting |
 
 ### Phase 5 additions: benchmark inputs and offline routing evaluation
 
@@ -92,6 +97,38 @@ It reads field names and rectangle coordinates, not their `value` transcriptions
 The pipeline itself receives the resulting canonical rectangles, not an annotation
 record. This separates dataset conventions from recognition without inventing a
 dataset framework.
+
+### Contract v2 additions: a third path, routers, and a distributed service
+
+```text
+                    load generator (E2B CPU node)
+                              | HTTPS + ingress token, lossless image bytes
+                              v
+                   gateway (E2B CPU node, serving/gateway.py)
+        decode -> quality.py features -> routing.py policy -> pool + balancer
+              |                                         |
+     HTTPS + worker token                      HTTPS + worker token
+              v                                         v
+   OCR worker(s) (Modal T4)                 VLM worker(s) (Modal L4 / A10G)
+   serving/worker.py + OcrPipeline          serving/worker.py + VlmPipeline
+```
+
+- **`VlmPipeline`** follows the same boundary as the other two paths: a
+  canonical RGB image in; `fields`, `raw_fields`, validation, raw evidence, and
+  timings out. It receives no rectangles or reference values. Its manifest
+  (`configs/vlm_pipeline_v1.json`) pins the revision, prompt, decoding, and every
+  weight file's SHA-256. Weights live in a Modal volume because they do not fit
+  the local GPU.
+- **Policies are data.** `routing.py` evaluates JSON policies and needs no
+  scikit-learn at serving time; scikit-learn is used only to *fit* trees
+  (`experiments/fit_routers.py`). The same `route` function serves requests
+  and scores the benchmark offline, so the two cannot drift.
+- **Serving is small on purpose.** One FastAPI app per worker, one per
+  gateway, plain HTTP between them. There is no message broker, service mesh,
+  or orchestrator. Load awareness uses the gateway's own outstanding-request
+  counters, which equal the workers' queues because the gateway is their only
+  client. Node launchers (Modal functions, E2B sandboxes) are research scripts
+  in `experiments/`, not package code.
 
 ## Why these choices are enough
 
@@ -139,15 +176,13 @@ The recognizer uses the documented
 
 ## What is intentionally absent
 
-The package contains no fitted router or routing policy (Phase 6), benchmark
-sweep runner (that is research code in `experiments/`), HTTP server, queue,
-result/training-feature cache, distributed worker, scheduler, or deployment
-layer. Phase 5 adds the quality features and offline oracle a router will need,
-not a router. Training-time frozen features belong only to
-the recorded research experiment, not the public inference API.
-The project does not currently need distributed infrastructure.
-Later phases can call the same extraction boundary; they do not need speculative
-interfaces or empty folders now.
+Before contract v2 the package contained no router, HTTP server, queue, or
+distributed worker. Those now exist only in the small forms described above.
+Still intentionally absent: model training inside the package, a result cache,
+autoscaling logic, retries across nodes, batching across requests, a scheduler
+beyond the shedding rule, and any provider SDK (Modal and E2B are used only by
+`experiments/` scripts). Training-time frozen features belong only to the
+recorded research experiment, not the public inference API.
 
 Historical notebooks retain their executed code and provenance. The new package
 is checked against that behavior; notebook results are not retroactively

@@ -2,7 +2,7 @@
 
 ## Current project status
 
-As of 2026-11-27:
+As of 2026-12-03:
 
 - **Phase 0 — Define the Experiment: complete.** The authoritative v1
   decisions are recorded in [`EXPERIMENT_DESIGN.md`](EXPERIMENT_DESIGN.md).
@@ -45,8 +45,36 @@ As of 2026-11-27:
   2.09–8.17). Most of that gain is content-driven, and training rows are in-sample.
   See the [benchmark report](docs/experiments/degradation-benchmark.md). Quality
   thresholds were [frozen](docs/experiments/quality-feature-calibration.md) before
-  any outcome. **Test inference ran but remains sealed and unscored**, committed by
-  SHA-256, until Phase 6 freezes its routers.
+  any outcome. Test inference ran sealed, committed by SHA-256, and was opened
+  only after Phase 6 froze its routers.
+- **Phase 5b — A stronger expensive path (contract v2): complete (2026-12-03).**
+  The [delivery record](docs/phases/phase-5b.md) covers selection and the
+  benchmark. A zero-shot VLM, `vlm_v1` (Qwen3-VL-4B), reads **99.68%** of
+  validation fields against OCR's 90.83%, and **97.50% vs 95.59%** on the sealed
+  test split. It costs about 4 s per card on an L4. Reports:
+  [selection](docs/experiments/vlm-selection.md), [benchmark](docs/experiments/vlm-benchmark.md).
+- **Phase 6 — Build the Router: complete (2026-12-03).** The
+  [delivery record](docs/phases/phase-6.md) covers both pairs: policies were fit on
+  train, selected on validation, frozen by hash, then evaluated once on test.
+  The OCR-first cascade is the best deployable policy for both pairs on test:
+  v1 96.47% (beats both pipelines); v2 96.75% at 8.4% VLM usage, within one
+  point of Always VLM. It failed that target on validation, and in-sample labels
+  biased the trees. See the [routing report](docs/experiments/routing.md).
+- **Phase 7 — Distributed Serving: complete (2026-12-03).** The
+  [delivery record](docs/phases/phase-7.md) covers a gateway and load generator
+  on E2B and OCR/VLM workers on Modal GPUs, timed hop by hop. Served answers
+  matched the benchmark in 2,079 of 2,080 comparisons. At 8 users the cascade's
+  p99 was 12.3 s against 43.2 s for Always VLM, at 10.7× the throughput.
+  Load shedding was rejected by its preregistered rule. A hidden 150 s platform
+  timeout and least-outstanding balancing (−45% p95) are recorded. The
+  node-failure and cold-start experiments were not run, because idle GPUs used
+  up the Modal credit. Report: [distributed serving](docs/experiments/distributed-serving.md).
+- **Phase 8 — Final Experiments and Write-Up: complete (2026-12-03).** The
+  [delivery record](docs/phases/phase-8.md) states the final result: the
+  cascade retained 99.2% of the VLM's test accuracy with 91.6% fewer VLM calls.
+  It failed the target on validation, and the VLM is weaker on clean test
+  cards. Post-test regimes, ablations, and a failure gallery are in the
+  [final evaluation](docs/experiments/final-evaluation.md).
 
 This file remains the broad roadmap. When an older provisional statement here
 differs from the frozen v1 experiment, `EXPERIMENT_DESIGN.md` is authoritative.
@@ -128,10 +156,16 @@ To keep the project realistic, the first version will **not** attempt:
 - AML checks;
 - sanctions screening;
 - Kubernetes;
-- distributed inference;
+- distributed training;
 - large-scale production infrastructure.
 
 These can be considered future work, but they are not required for the main research question.
+
+> **Changed by contract v2 (2026-12-02).** Distributed *inference* moved into
+> scope: the router became a gateway node that sends each card to OCR or VLM
+> worker nodes on cloud GPUs, measured under load. Distributed training and
+> production infrastructure remain out of scope. See
+> [`EXPERIMENT_DESIGN.md` §22](EXPERIMENT_DESIGN.md#22-contract-version-2-2026-12-02).
 
 ---
 
@@ -1274,7 +1308,43 @@ Every test sample has comparable OCR and Donut outcomes and we can compute the o
 
 ---
 
+# Phase 5b — Add a Stronger Expensive Path (contract v2)
+
+**Added 2026-12-02** by [contract v2](EXPERIMENT_DESIGN.md#22-contract-version-2-2026-12-02),
+after Phase 5 showed that Donut, the planned expensive path, was not more
+accurate than OCR on unseen cards.
+
+## Goal
+
+Select, freeze, and benchmark a vision-language model (VLM) that is genuinely
+more accurate than OCR, so that routing has a real accuracy/cost trade-off to
+manage.
+
+## Tasks
+
+1. Choose openly licensed candidates that fit a 24 GB cloud GPU.
+2. Develop the prompt on training cards only; record every revision.
+3. Select on validation by a rule frozen in advance
+   ([`vlm_selection_v1.json`](configs/vlm_selection_v1.json)); fine-tune only if
+   no zero-shot candidate beats Always OCR.
+4. Freeze `vlm_v1` with pinned revision, prompt, decoding, and weight hashes.
+5. Run it on all 2,700 benchmark observations, re-rendered remotely and checked
+   against Phase 5 pixel hashes; seal the test records by hash.
+6. Extend the benchmark tables to three pipelines and the OCR/VLM pair.
+
+## Done when
+
+`vlm_v1` is frozen, its train/validation outcomes are in `results/benchmark_v2.csv`,
+its test outputs are sealed, and the selection and benchmark reports, learning
+notes, and guide are complete.
+
+---
+
 # Phase 6 — Build the Router
+
+> **Contract v2:** routers are fitted for two pairs: v1 (OCR cheap, Donut
+> expensive) and v2 (OCR cheap, VLM expensive). The OCR-first cascade below is
+> implemented for both. See [contract 22.5](EXPERIMENT_DESIGN.md#225-routing-under-v2).
 
 ## Goal
 
@@ -1443,9 +1513,16 @@ This is where the project gains its systems component.
 
 Keep the serving architecture simple.
 
-We do not need Kubernetes or a distributed cluster.
+We do not need Kubernetes or an orchestration framework.
 
-One application running on one consumer machine is enough to study queueing and latency.
+> **Changed by contract v2 (2026-12-02).** The original plan was one
+> application on one consumer machine. Version 2 makes the serving experiment
+> deliberately distributed, because routing between *nodes* is the systems
+> question: a gateway on one cloud CPU node, OCR and VLM workers on separate
+> Modal GPUs, and a load generator on another node, connected by plain HTTPS
+> ([contract 22.6](EXPERIMENT_DESIGN.md#226-serving-contract)). The principle
+> of simplicity still applies: no broker, mesh, or orchestrator, only small
+> FastAPI apps and explicit timing at every hop.
 
 ## Initial architecture
 
@@ -1706,24 +1783,27 @@ kyc-router/
 │   └── raw/                         # local, ignored
 │
 ├── notebooks/
-│   └── 01 ... 06                    # executed learning/research
+│   └── 01 ... 08                    # executed learning/research
 │
 ├── src/
-│   └── kyc_router/                  # both extractors, shared field/metric functions,
-│                                    # canonical images, degradations, quality features, oracle
+│   └── kyc_router/                  # three extractors (OCR, Donut, VLM), shared field/metric
+│       │                            # functions, canonical images, degradations, quality
+│       │                            # features, oracle, routing policies
+│       └── serving/                 # wire encodings, worker node, gateway node
 │
 ├── tests/                          # model-free checks
 ├── experiments/                    # explicit research runners
 ├── configs/                        # versioned policies and frozen model
 ├── splits/                         # identity-level assignment
-├── results/                        # tracked Phase 5 benchmark tables (train/validation only)
+├── results/                        # tracked benchmark, routing, test, and serving tables
 ├── docs/                           # phases, experiments, learning, guides
 ├── checkpoints/                    # local, ignored
 └── outputs/                        # local runs, ignored (incl. sealed test records)
 ```
 
-Let the structure grow as code becomes reusable. No future-phase packages or
-serving infrastructure are created in advance. See the
+Let the structure grow as code becomes reusable. Serving code exists because
+contract v2's Phase 7 needs it; node launchers for Modal and E2B stay in
+`experiments/`, outside the package. See the
 [documentation map](docs/README.md) for where new evidence belongs.
 
 ---
@@ -1741,9 +1821,12 @@ serving infrastructure are created in advance. See the
 | OCR-free model | Donut |
 | Deep learning | PyTorch |
 | Model library | Hugging Face Transformers |
-| Router | scikit-learn |
-| HTTP serving | FastAPI |
-| Load testing | Locust / k6 |
+| Vision-language model (v2) | Qwen3-VL-4B-Instruct, zero-shot |
+| Router | scikit-learn (fitting only); JSON policies at serving time |
+| HTTP serving | FastAPI + uvicorn, httpx between nodes |
+| Load testing | custom async load generator (`experiments/loadgen.py`) |
+| GPU nodes (v2) | Modal (T4, L4, A10G), region-pinned |
+| CPU nodes (v2) | E2B sandboxes (gateway, load generator) |
 | Version control | Git + GitHub |
 
 The guiding rule is:
@@ -1787,9 +1870,9 @@ This is a guide, not a deadline for each individual implementation.
 | Weeks 6–9 | Phase 3: OCR pipeline | Complete; frozen OCR package and validation parity verified |
 | Weeks 10–14 | Phase 4: OCR-free pipeline | Complete; selected Donut path frozen and source/comparison verified |
 | Weeks 15–17 | Phase 5: degradation benchmark | Complete; train/validation benchmark tracked, test sealed by hash |
-| Weeks 18–20 | Phase 6: router | Not started |
-| Weeks 21–23 | Phase 7: load/latency experiments | Not started |
-| Week 24 | Phase 8: final analysis and write-up | Not started |
+| Weeks 18–20 | Phase 6: router (and 5b: VLM) | Complete; policies frozen, test evaluated once |
+| Weeks 21–23 | Phase 7: load/latency experiments | Complete; served across Modal GPUs and E2B CPU nodes; E0–E5 recorded, E6–E7 not run (budget) |
+| Week 24 | Phase 8: final analysis and write-up | Complete; final statement, ablations, failure gallery |
 
 There should be flexibility.
 
@@ -1801,30 +1884,24 @@ If Donut fine-tuning becomes disproportionately difficult on available hardware,
 
 # 12. Immediate Next Step
 
-The next phase is:
+The roadmap is complete:
 
 ```text
-Ready for Phase 6 — Build the Router (not started)
+Phases 0–8 complete (2026-12-03); no phase in progress
 ```
 
-The next concrete objective is:
+The [Phase 8 record](docs/phases/phase-8.md) states the final result and its
+qualifications; the [Phase 7 record](docs/phases/phase-7.md) is the handoff for
+the served system. The test split has been opened once and can no longer select
+anything. Any follow-up that changes a model, feature, or policy needs a new
+held-out split. Candidates the evidence points to, none of them started:
 
-> Fit the sharpness-threshold and depth-limited decision-tree routers on training
-> rows of `results/benchmark.csv`, using only the five quality features. Select
-> thresholds and depth on validation rows, compare them with Always OCR, Always
-> Donut, and the oracle via `summarize_strategy`, and freeze every policy. Decide
-> how to present the objective when OCR is both stronger and cheaper. Only then
-> unseal and score the test records once.
-
-The [Phase 5 delivery record](docs/phases/phase-5.md) is the current handoff. Its
-[benchmark report](docs/experiments/degradation-benchmark.md) explains the
-headroom (+4.98 points on validation), why most of it is content-driven, and why
-training rows are in-sample. The [usage guide](docs/guides/benchmark-usage.md)
-lists which columns a router may use and the unsealing procedure.
-
-Earlier handoffs remain the reference for their paths: [Phase 3](docs/phases/phase-3.md)
-(OCR) and [Phase 4](docs/phases/phase-4.md) (Donut). No extraction model, feature
-threshold, or router may be tuned from test outcomes.
+- a script validator ("Latin letters only") in the cascade's escalation check,
+  which would catch the VLM's largest test error;
+- out-of-fold routing labels, so learned routers do not inherit OCR's
+  in-sample optimism;
+- a second VLM node or a faster expensive model, the binding capacity limit in
+  every served experiment.
 
 ---
 
@@ -1838,5 +1915,9 @@ threshold, or router may be tuned from test outcomes.
 - Hugging Face Donut documentation
 - scikit-learn documentation for simple classification models
 - Dean & Barroso, *The Tail at Scale*
+- Qwen3-VL model card and technical report (Qwen team)
+- Modal documentation: GPU types, regions, and web endpoints
+- Little, *A Proof for the Queuing Formula L = λW* (1961)
+- Mitzenmacher, *The Power of Two Choices in Randomized Load Balancing* (2001)
 
 These are references to consult as their corresponding phases begin. There is no need to read all of them before starting.
