@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 342" width="880" height="342" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">Request anatomy</title><desc id="d">Stacked bars of the median parts of one served request for Always OCR and Always VLM, each scaled to its own total.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555d68"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="879" height="341" rx="14" fill="#ffffff" stroke="#c9ced6"/>
+<text x="28" y="36" font-size="17" font-weight="700" fill="#191919" text-anchor="start">Where one request&#x27;s time goes</text>
+<text x="28" y="57" font-size="13" font-weight="400" fill="#555d68" text-anchor="start">Median parts of a served request at one user; for OCR, moving the image costs more than reading it</text>
+<text x="28" y="111" font-size="14" font-weight="700" fill="#191919" text-anchor="start">Always OCR</text>
+<text x="28" y="129" font-size="12.5" font-weight="400" fill="#555d68" text-anchor="start">973 ms median</text>
+<rect x="190.0" y="96" width="344.3" height="32" rx="4" fill="#6b7480"/>
+<text x="362.1640027401278" y="117" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">upload 500 ms</text>
+<rect x="536.3" y="96" width="15.2" height="32" rx="4" fill="#00b894"/>
+<rect x="553.5" y="96" width="41.2" height="32" rx="4" fill="#aab2bc"/>
+<rect x="596.7" y="96" width="14.6" height="32" rx="4" fill="#00b894"/>
+<rect x="613.2" y="96" width="236.8" height="32" rx="4" fill="#257de0"/>
+<text x="731.6156814299103" y="117" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">inference 345 ms</text>
+<text x="28" y="189" font-size="14" font-weight="700" fill="#191919" text-anchor="start">Always VLM</text>
+<text x="28" y="207" font-size="12.5" font-weight="400" fill="#555d68" text-anchor="start">6,052 ms median</text>
+<rect x="190.0" y="174" width="52.7" height="32" rx="4" fill="#6b7480"/>
+<rect x="244.7" y="174" width="0.9" height="32" rx="4" fill="#00b894"/>
+<rect x="247.6" y="174" width="37.4" height="32" rx="4" fill="#aab2bc"/>
+<rect x="287.0" y="174" width="1.0" height="32" rx="4" fill="#00b894"/>
+<rect x="290.0" y="174" width="560.0" height="32" rx="4" fill="#f47230"/>
+<text x="570.0117267704941" y="195" font-size="11.5" font-weight="600" fill="#ffffff" text-anchor="middle">inference 5,149 ms</text>
+<rect x="28" y="258" width="12" height="12" rx="3" fill="#6b7480"/>
+<text x="46" y="269" font-size="12" font-weight="400" fill="#555d68" text-anchor="start">upload through E2B&#x27;s ingress</text>
+<rect x="298" y="258" width="12" height="12" rx="3" fill="#00b894"/>
+<text x="316" y="269" font-size="12" font-weight="400" fill="#555d68" text-anchor="start">CPU: decode, quality features</text>
+<rect x="568" y="258" width="12" height="12" rx="3" fill="#aab2bc"/>
+<text x="586" y="269" font-size="12" font-weight="400" fill="#555d68" text-anchor="start">gateway → worker network</text>
+<rect x="28" y="280" width="12" height="12" rx="3" fill="#257de0"/>
+<text x="46" y="291" font-size="12" font-weight="400" fill="#555d68" text-anchor="start">OCR inference (T4)</text>
+<rect x="298" y="280" width="12" height="12" rx="3" fill="#f47230"/>
+<text x="316" y="291" font-size="12" font-weight="400" fill="#555d68" text-anchor="start">VLM inference (L4)</text>
+<text x="28" y="322" font-size="12.5" font-weight="400" fill="#555d68" text-anchor="start">For OCR, 65% of the request is not the model. Routing to the cheap path saves GPU time far more than it saves latency.</text>
+</svg>

@@ -149,6 +149,7 @@ actual outputs, failure analysis, and explicit replay/retraining instructions.
 | `workshops/` | Learning plans and step-by-step workshop organization |
 | `guides/` | Practical setup, API usage, and maintenance instructions |
 | `figures/` | Small, repository-tracked figures used by reports |
+| `figures/readme/` | The README's illustrations (SVG), drawn by [`readme_figures.py`](../experiments/readme_figures.py) |
 
 Keep future serving, routing, and OCR-free implementation details in their own
 phase work; a directory name is not permission to implement them early. Use
@@ -177,6 +178,11 @@ purpose, then link it here and from its phase record.
 - Serving runs write raw per-request records to ignored `outputs/serving/`;
   `experiments/analyze_serving.py` turns them into the tracked
   `results/serving/` tables and `docs/figures/phase7/`.
+- The README's illustrations are generated, not hand-edited. Their numbers come
+  from `results/final/main_comparison.csv` and `results/serving/`. After any
+  change to those tables, rerun
+  `PYTHONPATH=src:. .venv/bin/python -m experiments.readme_figures` in the same
+  change so the README cannot drift from the evidence.
 - Large weights and raw runs live locally in ignored `checkpoints/` and
   `outputs/` directories. Links to them work only when those artifacts are
   present; a fresh clone does not include trained weights or the MIDV dataset.

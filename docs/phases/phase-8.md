@@ -15,7 +15,7 @@ versus the Qwen3-VL-4B VLM) it is:
 > of the VLM's field accuracy on the sealed test split (96.75% vs 97.50% Macro
 > Field EM) while sending **91.6% fewer** requests to the VLM (8.4% vs 100%).
 > Served on one T4 and one L4 with eight closed-loop users, it cut **p99 latency
-> from 43.2 s to 12.3 s**, served **10.7× the throughput**, and cost **9%** as
+> from 43.2 s to 12.3 s**, served **10.9× the throughput**, and cost **9%** as
 > much per request as Always VLM.
 
 Three qualifications belong in the same sentence whenever it is quoted:
