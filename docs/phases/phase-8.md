@@ -111,3 +111,9 @@ there is measured on fewer cards and is not the test EM above.
 PYTHONPATH=src:. .venv/bin/python -m experiments.analyze_serving   # served tables
 PYTHONPATH=src:. .venv/bin/python -m experiments.final_analysis    # results/final, figures/phase8
 ```
+
+## After this phase
+
+A [class demo](../guides/class-demo.md) replays two single-card requests and the
+eight-user race from the recorded E3 runs, for presentations. It reads the tables
+above and adds no new measurement or decision.

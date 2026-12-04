@@ -75,6 +75,9 @@ As of 2026-12-03:
   It failed the target on validation, and the VLM is weaker on clean test
   cards. Post-test regimes, ablations, and a failure gallery are in the
   [final evaluation](docs/experiments/final-evaluation.md).
+- **After the roadmap: class demo (2026-12-03).** A two-minute, offline page in
+  [`demo/`](demo/index.html) replays recorded requests from the served system.
+  It adds no new evidence or decision; see the [demo guide](docs/guides/class-demo.md).
 
 This file remains the broad roadmap. When an older provisional statement here
 differs from the frozen v1 experiment, `EXPERIMENT_DESIGN.md` is authoritative.
@@ -1889,6 +1892,8 @@ The roadmap is complete:
 ```text
 Phases 0–8 complete (2026-12-03); no phase in progress
 ```
+
+A presentation [demo](docs/guides/class-demo.md) replays the recorded serving runs.
 
 The [Phase 8 record](docs/phases/phase-8.md) states the final result and its
 qualifications; the [Phase 7 record](docs/phases/phase-7.md) is the handoff for

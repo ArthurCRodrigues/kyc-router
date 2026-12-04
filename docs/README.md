@@ -63,6 +63,9 @@ request taken apart, probes, queues, served comparison, final statement).
   and pitfalls. The E2B CPU nodes are driven by
   [`serving_cluster.py`](../experiments/serving_cluster.py); its docstring lists
   every command.
+- [Class demo](guides/class-demo.md): a two-minute, offline presentation page in
+  `demo/` that replays recorded requests; the script, what is real versus drawn,
+  rebuilding its data, and its limits.
 
 ## Experiment evidence
 
@@ -150,6 +153,7 @@ actual outputs, failure analysis, and explicit replay/retraining instructions.
 | `guides/` | Practical setup, API usage, and maintenance instructions |
 | `figures/` | Small, repository-tracked figures used by reports |
 | `figures/readme/` | The README's illustrations (SVG), drawn by [`readme_figures.py`](../experiments/readme_figures.py) |
+| `figures/demo/` | Screenshots of the class demo, used by its guide and the README |
 
 Keep future serving, routing, and OCR-free implementation details in their own
 phase work; a directory name is not permission to implement them early. Use
@@ -182,7 +186,9 @@ purpose, then link it here and from its phase record.
   from `results/final/main_comparison.csv` and `results/serving/`. After any
   change to those tables, rerun
   `PYTHONPATH=src:. .venv/bin/python -m experiments.readme_figures` in the same
-  change so the README cannot drift from the evidence.
+  change so the README cannot drift from the evidence. The same goes for the
+  class demo's data: rerun
+  `PYTHONPATH=src:. .venv/bin/python -m experiments.build_demo`.
 - Large weights and raw runs live locally in ignored `checkpoints/` and
   `outputs/` directories. Links to them work only when those artifacts are
   present; a fresh clone does not include trained weights or the MIDV dataset.
