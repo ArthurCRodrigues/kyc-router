@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KYC router: um request gravado, reproduzido</title>
+<style>
+@font-face { font-family: "Atkinson Next"; src: url("fonts/AtkinsonHyperlegibleNext.ttf") format("truetype"); font-weight: 200 800; }
+@font-face { font-family: "Atkinson Mono"; src: url("fonts/AtkinsonHyperlegibleMono.ttf") format("truetype"); font-weight: 200 800; }
+
+:root {
+  --paper: #eef2f5;      /* cool security-paper ground */
+  --sheet: #ffffff;
+  --ink: #142231;
+  --ink-2: #4d5b69;
+  --ink-3: #5c6874;
+  --rule: #d3dae1;
+  --ocr: #257de0;
+  --vlm: #f47230;
+  --gate: #00a383;
+  --wire: #c4cdd5;
+  --fail: #c8302f;
+  --pass: #127a2a;
+  --mono: "Atkinson Mono", ui-monospace, monospace;
+  font-family: "Atkinson Next", system-ui, sans-serif;
+  font-size: clamp(12px, 0.9vw, 22px);
+  color: var(--ink);
+  background: var(--paper);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ocr); outline-offset: 3px; border-radius: 4px; }
+
+.stage { display: grid; grid-template-rows: 1fr auto; height: 100vh; padding: 1.8rem 2.8rem 1rem; gap: 1rem; }
+.scene { display: none; }
+.scene.active { display: grid; min-height: 0; }
+
+header.scene-head { display: flex; align-items: baseline; justify-content: space-between; gap: 2rem; }
+h1 { font-size: 2.5rem; line-height: 1.1; font-weight: 750; margin: 0; letter-spacing: -0.01em; }
+.sub { margin: .45rem 0 0; color: var(--ink-2); font-size: 1.1rem; max-width: 60ch; line-height: 1.4; }
+
+/* ---------- single-card scenes ---------- */
+.card-scene { grid-template-columns: minmax(0, 43fr) minmax(0, 57fr); grid-template-rows: auto 1fr auto; gap: 1.2rem 2.6rem; }
+.card-scene > header { grid-column: 1 / -1; }
+.card-wrap { position: relative; align-self: start; }
+.card-wrap img { display: block; width: 100%; height: auto; border-radius: 3.2% / 5%; box-shadow: 0 1px 0 var(--rule), 0 .6rem 1.6rem -1rem rgba(20,34,49,.45); }
+.card-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.card-caption { margin-top: .7rem; color: var(--ink-2); font-size: .95rem; line-height: 1.4; }
+
+.right { display: grid; grid-template-rows: auto auto 1fr; gap: .9rem; min-width: 0; align-content: start; }
+.status { font-size: 1.45rem; line-height: 1.3; min-height: 2.7em; font-weight: 600; max-width: 46ch; }
+.status .quiet { color: var(--ink-2); font-weight: 400; }
+
+svg.path { width: 100%; height: auto; display: block; }
+.node rect { fill: var(--sheet); stroke: var(--wire); stroke-width: 1.5; transition: stroke .25s; }
+.node.on rect { stroke-width: 2.5; }
+.node.ocr.on rect { stroke: var(--ocr); }
+.node.vlm.on rect { stroke: var(--vlm); }
+.node.gate.on rect { stroke: var(--gate); }
+.node.client.on rect { stroke: var(--ink-2); }
+.node .t { font-size: 16px; font-weight: 700; fill: var(--ink); }
+.node .s { font-size: 12px; fill: var(--ink-2); }
+.node .m { font-size: 12px; fill: var(--ink); font-family: var(--mono); }
+.node.idle { opacity: .38; transition: opacity .4s; }
+.edge { fill: none; stroke: var(--wire); stroke-width: 2; }
+.edge.lit { stroke: var(--ink-3); }
+.edge-label { font-size: 12px; fill: var(--ink-2); font-family: var(--mono); }
+
+table.fields { width: 100%; border-collapse: collapse; font-size: 1.02rem; table-layout: fixed; }
+.fields col.c1 { width: 19%; } .fields col.c2 { width: 30%; } .fields col.c3 { width: 21%; } .fields col.c4 { width: 30%; }
+.fields th { text-align: left; font-weight: 600; color: var(--ink-2); font-size: .9rem; padding: 0 .6rem .45rem 0; border-bottom: 1.5px solid var(--rule); }
+.fields td { padding: .34rem .6rem .34rem 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; white-space: nowrap; }
+.fields td.name { color: var(--ink-2); }
+.fields td.val { font-family: var(--mono); font-size: 1.08rem; }
+.fields td.val span { opacity: 0; transition: opacity .18s; }
+.fields td.val span.in { opacity: 1; }
+.fields td.chk { font-size: .95rem; }
+.fields tr.bad td { background: #fbeaea; }
+.fields tr.bad td.chk { color: var(--fail); font-weight: 700; }
+.fields .ok { color: var(--pass); }
+.fields .unneeded { color: var(--ink-3); font-family: "Atkinson Next", sans-serif; font-size: .95rem; font-style: normal; }
+.fields tr.fixed td { background: #e7f3ea; }
+.fields tr.fixed td.val:last-child { font-weight: 700; color: var(--pass); }
+.fields th .sw { display: inline-block; width: .7em; height: .7em; border-radius: 2px; margin-right: .35em; vertical-align: -.02em; }
+.verdict { margin-top: .6rem; color: var(--ink-2); font-size: .98rem; min-height: 1.4em; }
+
+/* the clock: the one loud element */
+.ruler-row { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: end; }
+.ruler { position: relative; }
+.ruler svg { width: 100%; height: auto; display: block; overflow: visible; }
+.clock { font-variant-numeric: tabular-nums; font-size: 4.2rem; line-height: .9; font-weight: 750; letter-spacing: -0.02em; min-width: 5.4ch; text-align: right; }
+.clock small { font-size: 1.2rem; font-weight: 500; color: var(--ink-2); letter-spacing: 0; margin-left: .2rem; }
+.legend { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; color: var(--ink-2); font-size: .9rem; margin-top: .55rem; }
+.legend i { display: inline-block; width: .85em; height: .85em; border-radius: 2px; margin-right: .4em; vertical-align: -.08em; }
+
+/* ---------- race ---------- */
+.race-scene { grid-template-rows: auto auto auto; gap: 1rem; align-content: start; }
+.lanes { display: grid; grid-template-rows: auto auto auto; gap: .8rem; align-content: start; }
+.lane { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 1.8rem; align-items: stretch; }
+.lane h2 { font-size: 1.3rem; margin: 0 0 .4rem; font-weight: 700; }
+.lane h2 span { font-weight: 400; color: var(--ink-2); font-size: 1rem; margin-left: .5rem; }
+.lane h2 span.plain { font-weight: inherit; color: inherit; font-size: inherit; margin-left: 0; }
+.lane canvas { width: 100%; height: 10rem; display: block; background: var(--sheet); border-radius: 6px; box-shadow: inset 0 0 0 1px var(--rule); }
+.score { display: grid; align-content: end; gap: .5rem; padding-bottom: .2rem; }
+.score .big { font-size: 3rem; font-weight: 750; line-height: 1; font-variant-numeric: tabular-nums; }
+.score .big small { font-size: 1.15rem; font-weight: 500; color: var(--ink-2); }
+.score .line { color: var(--ink-2); font-size: 1rem; font-variant-numeric: tabular-nums; }
+.score .line b { color: var(--ink); font-weight: 700; }
+.axis-row { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 1.8rem; }
+.axis-row canvas { width: 100%; height: 2rem; display: block; }
+.axis-note { margin: .1rem 0 0 .6rem; color: var(--ink-2); font-size: .9rem; }
+.race-scene .sub { max-width: 74ch; }
+.race-clock { text-align: right; }
+.race-clock .clock { font-size: 3.4rem; }
+.race-clock .note { color: var(--ink-2); font-size: .95rem; margin-top: .3rem; }
+.callout { position: absolute; pointer-events: none; background: var(--ink); color: #fff; padding: .55rem .8rem; border-radius: 6px; font-size: 1rem; line-height: 1.35; max-width: 19rem; opacity: 0; transition: opacity .3s; }
+.callout.show { opacity: 1; }
+.lanes-wrap { position: relative; }
+
+.summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4rem; opacity: 0; transition: opacity .5s; border-top: 1.5px solid var(--rule); padding-top: 1rem; }
+.summary.show { opacity: 1; }
+.summary h3 { margin: 0 0 .35rem; font-size: .98rem; color: var(--ink-2); font-weight: 600; }
+.summary .pair { display: flex; gap: 1.1rem; align-items: baseline; font-variant-numeric: tabular-nums; }
+.summary .pair div { font-size: 1.75rem; font-weight: 750; }
+.summary .pair div small { display: block; font-size: .82rem; font-weight: 500; color: var(--ink-2); margin-top: .1rem; }
+.summary .pair i { display: inline-block; width: .55em; height: .55em; border-radius: 2px; margin-right: .3em; vertical-align: .12em; }
+.summary p { margin: .4rem 0 0; color: var(--ink); font-size: 1rem; font-weight: 600; }
+
+/* ---------- footer ---------- */
+footer { display: flex; justify-content: space-between; align-items: center; gap: 2rem; color: var(--ink-3); font-size: .88rem; }
+.steps { display: flex; gap: .4rem; }
+.steps button { background: none; border: 0; padding: .3rem .6rem; border-radius: 4px; color: var(--ink-3); cursor: pointer; }
+.steps button[aria-current="true"] { color: var(--ink); font-weight: 700; box-shadow: inset 0 -2px 0 var(--ink); border-radius: 0; }
+.next { background: var(--ink); color: #fff; border: 0; border-radius: 6px; padding: .5rem 1rem; cursor: pointer; font-weight: 600; }
+kbd { font-family: inherit; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px; padding: 0 .35em; background: var(--sheet); color: var(--ink-2); }
+
+@media (max-width: 900px) {
+  .stage { padding: 1.2rem; }
+  .card-scene { grid-template-columns: 1fr; }
+  .lane, .axis-row { grid-template-columns: 1fr; }
+  .summary { grid-template-columns: 1fr 1fr; }
+  .clock { font-size: 3rem; }
+}
+.frozen * { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="stage">
+
+  <!-- Scenes 1 and 2 share one builder, filled by script; all text comes from the T table -->
+  <section class="scene card-scene" id="scene-escalated" aria-labelledby="h-escalated"></section>
+  <section class="scene card-scene" id="scene-direct" aria-labelledby="h-direct"></section>
+
+  <section class="scene race-scene" id="scene-race" aria-labelledby="h-race">
+    <header class="scene-head">
+      <div>
+        <h1 id="h-race" data-t="raceTitle"></h1>
+        <p class="sub" data-t="raceSub"></p>
+      </div>
+      <div class="race-clock"><div class="clock" id="race-clock">0<small>s</small></div><div class="note" data-t="raceSpeed"></div></div>
+    </header>
+    <div class="lanes-wrap">
+      <div class="lanes">
+        <div class="lane">
+          <div><h2><span data-t="laneRouter" class="plain"></span> <span data-t="laneRouterSub"></span></h2><canvas id="cv-router"></canvas></div>
+          <div class="score" id="score-router"></div>
+        </div>
+        <div class="lane">
+          <div><h2><span data-t="laneVlm" class="plain"></span> <span data-t="laneVlmSub"></span></h2><canvas id="cv-vlm"></canvas></div>
+          <div class="score" id="score-vlm"></div>
+        </div>
+        <div class="axis-row"><div><canvas id="cv-axis" aria-hidden="true"></canvas><p class="axis-note" data-t="axisNote"></p></div><div class="legend" id="race-legend"></div></div>
+      </div>
+      <div class="callout" id="callout"></div>
+    </div>
+    <div class="summary" id="summary"></div>
+  </section>
+
+  <footer>
+    <nav class="steps" id="steps"></nav>
+    <span id="keys"></span>
+    <button class="next" id="next"></button>
+  </footer>
+</main>
+
+<script src="data.js"></script>
+<script>
+"use strict";
+const D = window.DEMO;
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const C = { ocr: "#257de0", vlm: "#f47230", gate: "#00a383", wire: "#c4cdd5", xfer: "#c9d2da", ink: "#142231", ink2: "#4d5b69", ink3: "#5c6874", rule: "#d3dae1", fail: "#c8302f", pass: "#127a2a" };
+
+/* ================= language ================= */
+// Portuguese is the default; #lang=en (or the L key) switches to English.
+const LANG = new URLSearchParams(location.hash.slice(1)).get("lang") === "en" ? "en" : "pt";
+const LOCALE = LANG === "pt" ? "pt-BR" : "en-US";
+const num = (x, d = 0) => x.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
+const sec = ms => num(ms / 1000, 2);
+const usd = x => (LANG === "pt" ? "US$ " : "$") + num(x, 2);
+
+const T = {
+  pt: {
+    title: "KYC router: um request gravado, reproduzido",
+    steps: ["1 Um cartão difícil", "2 Um cartão fácil", "3 Oito usuários ao mesmo tempo"],
+    keys: `Todo número na tela foi gravado no cluster real. <kbd>→</kbd> avançar <kbd>←</kbd> voltar <kbd>R</kbd> repetir <kbd>F</kbd> tela cheia <kbd>L</kbd> English`,
+    btn: { start: "Iniciar", pause: "Pausar", cont: "Continuar", next: "Próxima cena", replay: "Repetir" },
+    escTitle: "Um cartão superexposto",
+    escSub: "O request é reproduzido na velocidade real, com os tempos gravados no cluster. Observe o relógio.",
+    dirTitle: "Uma foto de celular",
+    dirSub: "O mesmo router e as mesmas GPUs, com outro cartão. Mesma escala de tempo.",
+    field: { document_number: "Nº do documento", surname: "Sobrenome", given_names: "Nome", date_of_birth: "Data de nascimento",
+             expiry_date: "Validade", nationality: "Nacionalidade", sex: "Sexo" },
+    fieldObj: { document_number: "o número do documento", surname: "o sobrenome", given_names: "o nome", date_of_birth: "a data de nascimento",
+                expiry_date: "a validade", nationality: "a nacionalidade", sex: "o sexo" },
+    errShort: { invalid_date: "data inválida", invalid_document_number_shape: "não tem 9 dígitos", unknown_nationality: "nacionalidade desconhecida",
+                invalid_sex_value: "não é M nem F", missing_value: "ausente", empty_value: "vazio" },
+    errLong: { invalid_date: "não é uma data válida", invalid_document_number_shape: "não tem 9 dígitos", unknown_nationality: "não é uma nacionalidade conhecida",
+               invalid_sex_value: "não é M nem F", missing_value: "está ausente", empty_value: "está vazio" },
+    pass: "válido", notNeeded: "não necessário",
+    th: ["Campo", "Leitura do OCR", "Validação de formato", "Leitura do VLM"],
+    legend: ["transferência da imagem", "gateway", "inferência do OCR", "inferência do VLM"],
+    family: { overexposure: "superexposição sintética", underexposure: "subexposição sintética", blur: "desfoque sintético",
+              jpeg: "compressão JPEG sintética", downsampling: "redução de resolução sintética" },
+    caption: (what, kb) => `Cartão de identidade albanês fictício do MIDV-2020, ${what}. Split de teste, nunca usado em treino ou ajuste. Enviado como PNG de ${kb} KB.`,
+    level: (f, n) => `${f}, nível ${n} de 5`,
+    photo: dev => `fotografado com um ${dev}`,
+    alt: "O cartão sendo lido",
+    pathAria: "Caminho do request: cliente, gateway, worker de OCR, worker de VLM",
+    node: { client: "Cliente", gate: "Gateway" },
+    gpuSub: (gpu, region) => `GPU ${gpu} (Modal), ${region}`,
+    reading: s => `inferência ${s} s`,
+    decoded: ms => `decode em ${ms} ms`,
+    idle: "Pressione → para enviar este cartão pelo router.",
+    upload: "Enviando a imagem para o gateway",
+    gateway: "O gateway decodifica a imagem",
+    ocr: (n, gpu) => `O OCR lê os ${n} campos numa GPU ${gpu}`,
+    fail: (label, value, err) => `${label}: “${value}” ${err}. <span class="quiet">O gateway faz o escalation do cartão.</span>`,
+    allPass: `Todos os campos passam na validação. <span class="quiet">A resposta do OCR é devolvida; o VLM não é usado.</span>`,
+    vlmSend: "Enviando a mesma imagem para o VLM",
+    vlmRead: gpu => `O VLM lê o cartão inteiro numa GPU ${gpu}`,
+    doneEsc: (s, obj) => `Respondido em ${s} s. <span class="quiet">O VLM corrigiu ${obj}.</span>`,
+    doneDir: s => `Respondido em ${s} s. <span class="quiet">A GPU cara nem foi tocada.</span>`,
+    verdict: (a, b) => `Avaliado depois contra o gabarito, que o router nunca vê: o OCR sozinho acertou ${a} de 7 campos; a resposta final, ${b} de 7.`,
+    raceTitle: "Oito usuários ao mesmo tempo",
+    raceSub: "Cada usuário envia um cartão, espera a resposta e envia o próximo. Duas execuções gravadas nas mesmas duas GPUs: o router, e um sistema que manda todo cartão para o VLM.",
+    raceSpeed: "exibido 4× mais rápido que o tempo real",
+    laneRouter: "Router", laneRouterSub: "OCR primeiro, VLM só quando um campo falha na validação",
+    laneVlm: "Sempre o VLM", laneVlmSub: "todo cartão vai para o modelo grande",
+    laneAria: { router: "Linha do tempo da execução com router", vlm: "Linha do tempo da execução sempre-VLM" },
+    axisNote: "Cada linha é um usuário. Linhas que começam mais tarde tiveram requests de warm-up, que não foram gravados.",
+    answered: (a, n) => `${a}<small> de ${n} respondidos</small>`,
+    slowest: "Resposta mais lenta até agora", toVlm: "Enviados ao VLM até agora",
+    raceLegend: ["inferência do OCR", "inferência do VLM", "esperando na fila da GPU", "transferência de dados"],
+    callout: (s, n, m) => `${s} s: o router respondeu todos os ${n} cartões. Sempre o VLM respondeu ${m}.`,
+    sum: [
+      ["Campos lidos corretamente, split de teste", "Quase as mesmas respostas"],
+      ["Respostas por segundo, 8 usuários", x => `${x}× a capacidade`],
+      ["O 1% mais lento das respostas (p99)", x => `Pior caso ${x}× mais curto`],
+      ["Custo de GPU por 1.000 cartões", x => `${x}% do custo`],
+    ],
+    who: ["router", "sempre VLM"],
+  },
+  en: {
+    title: "KYC router: a recorded request, replayed",
+    steps: ["1 A hard card", "2 An easy card", "3 Eight users at once"],
+    keys: `Every number on screen was recorded on the real cluster. <kbd>→</kbd> next <kbd>←</kbd> back <kbd>R</kbd> replay <kbd>F</kbd> full screen <kbd>L</kbd> português`,
+    btn: { start: "Start", pause: "Pause", cont: "Continue", next: "Next scene", replay: "Replay" },
+    escTitle: "An overexposed card",
+    escSub: "The request is replayed at its real speed with the timings recorded on the cluster. Watch the clock.",
+    dirTitle: "A phone photo",
+    dirSub: "The same router and the same GPUs, with a different card. Same time scale as before.",
+    field: { document_number: "Card number", surname: "Surname", given_names: "Given name", date_of_birth: "Date of birth",
+             expiry_date: "Expiry date", nationality: "Nationality", sex: "Sex" },
+    fieldObj: { document_number: "the card number", surname: "the surname", given_names: "the given name", date_of_birth: "the date of birth",
+                expiry_date: "the expiry date", nationality: "the nationality", sex: "the sex" },
+    errShort: { invalid_date: "not a real date", invalid_document_number_shape: "not 9 digits", unknown_nationality: "unknown nationality",
+                invalid_sex_value: "not M or F", missing_value: "missing", empty_value: "empty" },
+    errLong: { invalid_date: "is not a real date", invalid_document_number_shape: "is not 9 digits", unknown_nationality: "is not a known nationality",
+               invalid_sex_value: "is not M or F", missing_value: "is missing", empty_value: "is empty" },
+    pass: "pass", notNeeded: "not needed",
+    th: ["Field", "OCR read", "Format check", "VLM read"],
+    legend: ["moving the image", "gateway", "OCR reading", "VLM reading"],
+    family: { overexposure: "synthetic overexposure", underexposure: "synthetic underexposure", blur: "synthetic blur",
+              jpeg: "synthetic JPEG compression", downsampling: "synthetic downsampling" },
+    caption: (what, kb) => `Mock Albanian ID card from MIDV-2020, ${what}. Test split, never used for training or tuning. Sent as a ${kb} KB PNG.`,
+    level: (f, n) => `${f}, level ${n} of 5`,
+    photo: dev => `photographed with an ${dev}`,
+    alt: "The card being read",
+    pathAria: "Request path: client, gateway, OCR worker, VLM worker",
+    node: { client: "Client", gate: "Gateway" },
+    gpuSub: (gpu, region) => `Modal ${gpu} GPU, ${region}`,
+    reading: s => `reading ${s} s`,
+    decoded: ms => `decoded in ${ms} ms`,
+    idle: "Press → to send this card through the router.",
+    upload: "Sending the image to the gateway",
+    gateway: "The gateway decodes the image",
+    ocr: (n, gpu) => `OCR reads the ${n} field boxes on a ${gpu} GPU`,
+    fail: (label, value, err) => `${label} fails the format check: “${value}” ${err}. <span class="quiet">The gateway escalates the card.</span>`,
+    allPass: `Every field passes the format check. <span class="quiet">The OCR answer is returned; the VLM is not used.</span>`,
+    vlmSend: "Sending the same image to the VLM",
+    vlmRead: gpu => `The VLM reads the whole card on an ${gpu} GPU`,
+    doneEsc: (s, obj) => `Answered in ${s} s. <span class="quiet">The VLM fixed ${obj}.</span>`,
+    doneDir: s => `Answered in ${s} s. <span class="quiet">The expensive GPU was never touched.</span>`,
+    verdict: (a, b) => `Graded afterwards against the answer key, which the router never sees: OCR alone got ${a} of 7 fields right, the final answer ${b} of 7.`,
+    raceTitle: "Eight users at once",
+    raceSub: "Each user sends a card, waits for the answer, then sends the next one. Two recorded runs on the same two GPUs: the router, and a system that sends every card to the VLM.",
+    raceSpeed: "shown 4× faster than real time",
+    laneRouter: "Router", laneRouterSub: "OCR first, VLM only when a field fails its check",
+    laneVlm: "Always the VLM", laneVlmSub: "every card goes to the big model",
+    laneAria: { router: "Timeline of the router run", vlm: "Timeline of the always-VLM run" },
+    axisNote: "Each row is one user. Rows that start late began with warm-up requests, which were not recorded.",
+    answered: (a, n) => `${a}<small> of ${n} answered</small>`,
+    slowest: "Slowest answer so far", toVlm: "Sent to the VLM so far",
+    raceLegend: ["OCR reading", "VLM reading", "waiting in the GPU's queue", "moving data"],
+    callout: (s, n, m) => `${s} s in: the router has answered all ${n} cards. Always the VLM has answered ${m}.`,
+    sum: [
+      ["Fields read correctly, test split", "Almost the same answers"],
+      ["Answers per second, 8 users", x => `${x}× the capacity`],
+      ["Slowest 1% of answers (p99)", x => `${x}× shorter worst waits`],
+      ["GPU cost per 1,000 cards", x => `${x}% of the cost`],
+    ],
+    who: ["router", "always VLM"],
+  },
+}[LANG];
+
+document.documentElement.lang = LANG === "pt" ? "pt-BR" : "en";
+document.title = T.title;
+document.querySelectorAll("[data-t]").forEach(e => { e.textContent = T[e.dataset.t]; });
+document.getElementById("steps").setAttribute("aria-label", LANG === "pt" ? "Cenas" : "Scenes");
+document.getElementById("steps").innerHTML = T.steps.map((s, i) => `<button data-go="${i}">${s}</button>`).join("");
+document.getElementById("keys").innerHTML = T.keys;
+document.getElementById("cv-router").setAttribute("aria-label", T.laneAria.router);
+document.getElementById("cv-vlm").setAttribute("aria-label", T.laneAria.vlm);
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const el = (tag, attrs = {}, html = "") => { const e = document.createElement(tag); for (const k in attrs) e.setAttribute(k, attrs[k]); e.innerHTML = html; return e; };
+const svgEl = (tag, attrs = {}) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+
+/* ================= single-card scenes ================= */
+const RULER_MAX = 7000; // same scale on both card scenes, so 1 s and 6.3 s can be compared by eye
+
+function nodeName(node) { // "ocr_a@Tesla T4@us-east" -> {gpu: "T4", region: "us-east"}
+  const [, gpu, region] = node.split("@");
+  return { gpu: gpu.replace("Tesla ", "").replace("NVIDIA ", ""), region };
+}
+
+function buildCardScene(key, title, sub) {
+  const card = D.cards[key], t = card.timing, root = $(`#scene-${key}`);
+  const ocrHop = t.hops[0], vlmHop = t.hops[1];
+  const ocrNode = nodeName(ocrHop.node);
+  const vlmNode = vlmHop ? nodeName(vlmHop.node) : { gpu: "L4", region: "us-central" };
+
+  root.innerHTML = `
+    <header><h1 id="h-${key}">${title}</h1><p class="sub">${sub}</p></header>
+    <div>
+      <div class="card-wrap"><img src="cards/${key}.jpg" alt="${T.alt}" width="1084" height="680">
+        <svg viewBox="0 0 1084 680" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+      <p class="card-caption"></p>
+    </div>
+    <div class="right">
+      <div class="status" aria-live="polite"></div>
+      <svg class="path" viewBox="0 0 760 152" role="img" aria-label="${T.pathAria}"></svg>
+      <div><table class="fields"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"></colgroup><thead><tr><th>${T.th[0]}</th><th><span class="sw" style="background:${C.ocr}"></span>${T.th[1]}</th><th>${T.th[2]}</th><th><span class="sw" style="background:${C.vlm}"></span>${T.th[3]}</th></tr></thead><tbody></tbody></table>
+      <p class="verdict"></p></div>
+    </div>
+    <div class="ruler-row"><div class="ruler"><svg viewBox="0 0 1000 64" preserveAspectRatio="none"></svg>
+      <div class="legend">${[C.xfer, C.gate, C.ocr, C.vlm].map((c, i) => `<span><i style="background:${c}"></i>${T.legend[i]}</span>`).join("")}</div></div>
+      <div class="clock">${sec(0)}<small>s</small></div></div>`;
+
+  const kb = Math.round(card.request_bytes / 1000);
+  const what = card.degradation ? T.level(T.family[card.degradation.family] || card.degradation.family, card.degradation.severity) : T.photo(card.capture);
+  $(".card-caption", root).textContent = T.caption(what, kb);
+
+  // field boxes on the card
+  const cardSvg = $(".card-wrap svg", root);
+  const boxes = {};
+  card.fields.forEach(f => {
+    const b = f.box, r = svgEl("rect", { x: b.x - 6, y: b.y - 4, width: b.width + 12, height: b.height + 8, rx: 4,
+      fill: "none", stroke: C.ocr, "stroke-width": 4, opacity: 0 });
+    r.style.transition = "opacity .15s, stroke .2s";
+    cardSvg.appendChild(r); boxes[f.name] = r;
+  });
+  const sweep = svgEl("rect", { x: 0, y: 0, width: 0, height: 680, fill: C.vlm, opacity: 0.11 });
+  const sweepEdge = svgEl("rect", { x: 0, y: 0, width: 5, height: 680, fill: C.vlm, opacity: 0 });
+  cardSvg.append(sweep, sweepEdge);
+
+  // request path
+  const path = $("svg.path", root);
+  const N = { client: [2, 45], gate: [212, 45], ocr: [540, 2], vlm: [540, 88] };
+  const W = { client: 140, gate: 170, ocr: 216, vlm: 216 }, H = 62;
+  const edges = {
+    up: `M142 76 H212`,
+    ocr: `M382 76 H450 V33 H540`,
+    vlm: `M382 76 H450 V119 H540`,
+  };
+  const edgeEls = {};
+  for (const k in edges) { edgeEls[k] = svgEl("path", { d: edges[k], class: "edge" }); path.appendChild(edgeEls[k]); }
+  const nodes = {};
+  const spec = {
+    client: [T.node.client, "E2B, Ashburn"], gate: [T.node.gate, "E2B, Ashburn"],
+    ocr: ["OCR", T.gpuSub(ocrNode.gpu, ocrNode.region)], vlm: ["VLM", T.gpuSub(vlmNode.gpu, vlmNode.region)],
+  };
+  for (const k in N) {
+    const g = svgEl("g", { class: `node ${k === "gate" ? "gate" : k}`, transform: `translate(${N[k][0]} ${N[k][1]})` });
+    g.append(svgEl("rect", { width: W[k], height: H, rx: 8 }));
+    const t1 = svgEl("text", { x: 12, y: 22, class: "t" }); t1.textContent = spec[k][0];
+    const t2 = svgEl("text", { x: 12, y: 38, class: "s" }); t2.textContent = spec[k][1];
+    const t3 = svgEl("text", { x: 12, y: 53, class: "m" });
+    const bar = svgEl("rect", { x: 6, y: H - 5, width: 0, height: 3, rx: 1.5, fill: k === "vlm" ? C.vlm : k === "ocr" ? C.ocr : C.gate });
+    g.append(t1, t2, t3, bar);
+    path.appendChild(g); nodes[k] = { g, metric: t3, bar, w: W[k] - 12 };
+  }
+  const edgeLabel = (x, y) => { const t = svgEl("text", { x, y, class: "edge-label", "text-anchor": "middle" }); path.appendChild(t); return t; };
+  const lab = { up: edgeLabel(177, 68), ocr: edgeLabel(495, 26), vlm: edgeLabel(495, 112) };
+  const dot = svgEl("circle", { r: 7, fill: C.ink, opacity: 0 });
+  path.appendChild(dot);
+
+  // table
+  const tbody = $("tbody", root), rows = {};
+  card.fields.forEach(f => {
+    const tr = el("tr");
+    tr.innerHTML = `<td class="name">${T.field[f.name]}</td><td class="val"><span>${f.ocr ?? "—"}</span></td><td class="chk"><span></span></td><td class="val"><span></span></td>`;
+    tbody.appendChild(tr); rows[f.name] = tr;
+  });
+
+  // ruler
+  const ruler = $(".ruler svg", root);
+  const X = ms => (ms / RULER_MAX) * 1000;
+  for (let s = 0; s <= RULER_MAX / 1000; s++) {
+    ruler.append(svgEl("line", { x1: X(s * 1000), x2: X(s * 1000), y1: 40, y2: 46, stroke: C.ink3, "stroke-width": 1, "vector-effect": "non-scaling-stroke" }));
+    const tx = svgEl("text", { x: X(s * 1000), y: 62, "font-size": 13, fill: C.ink2, "text-anchor": s === 0 ? "start" : "middle" });
+    tx.textContent = `${s} s`; ruler.append(tx);
+  }
+  ruler.append(svgEl("rect", { x: 0, y: 6, width: 1000, height: 30, fill: "#fff", rx: 3 }));
+  const segLayer = svgEl("g"); ruler.append(segLayer);
+  const nowLine = svgEl("rect", { x: 0, y: 0, width: 2.5, height: 42, fill: C.ink }); ruler.append(nowLine);
+
+  // ---- timeline: [start, end, kind, extra] in recorded milliseconds ----
+  const segs = []; let c = 0;
+  const push = (dur, kind, extra = {}) => { segs.push({ a: c, b: c + dur, kind, ...extra }); c += dur; };
+  push(t.upload_ms, "upload");
+  push(t.gateway_ms, "gateway");
+  const hopSegs = hop => {
+    const net = hop.upstream_ms - hop.inference_ms;
+    push(net / 2, "net-out", { hop });
+    push(hop.inference_ms, "infer", { hop });
+    push(net / 2, "net-back", { hop });
+  };
+  hopSegs(ocrHop);
+  const checkAt = c;
+  push(Math.max(t.gateway_other_ms, 0), "check");
+  if (vlmHop) hopSegs(vlmHop);
+  const total = t.total_ms;
+  const vlmStart = vlmHop ? segs.find(x => x.hop === vlmHop).a : total;
+  const pauses = vlmHop ? [vlmStart, total] : [total];
+
+  const colorOf = s => s.kind === "upload" || s.kind.startsWith("net") ? C.xfer : s.kind === "gateway" || s.kind === "check" ? C.gate : s.hop.pipeline === "vlm" ? C.vlm : C.ocr;
+  const segRects = segs.map(s => { const r = svgEl("rect", { x: X(s.a), y: 6, width: 0, height: 30, fill: colorOf(s) }); segLayer.append(r); return r; });
+
+  const status = $(".status", root), verdict = $(".verdict", root), clock = $(".clock", root);
+  const failing = card.fields.filter(f => f.check !== "pass");
+  const ocrRight = card.fields.filter(f => f.ocr_ok).length;
+  const failMsg = () => failing.length
+    ? T.fail(T.field[failing[0].name], failing[0].ocr, T.errLong[failing[0].check] || failing[0].check)
+    : T.allPass;
+
+  function pointAlong(pathEl, frac) { const L = pathEl.getTotalLength(); return pathEl.getPointAtLength(Math.max(0, Math.min(1, frac)) * L); }
+
+  function render(ms) {
+    clock.innerHTML = `${sec(Math.min(ms, total))}<small>s</small>`;
+    nowLine.setAttribute("x", X(Math.min(ms, total)) - 1);
+    segs.forEach((s, i) => segRects[i].setAttribute("width", Math.max(0, X(Math.min(ms, s.b)) - X(s.a))));
+    const cur = ms <= 0 ? { kind: "idle" } : segs.find(s => ms >= s.a && ms < s.b) || (ms >= total ? { kind: "done" } : { kind: "idle" });
+
+    // nodes and dot
+    for (const k in nodes) nodes[k].g.classList.remove("on");
+    dot.setAttribute("opacity", 0);
+    const place = (p) => { dot.setAttribute("cx", p.x); dot.setAttribute("cy", p.y); dot.setAttribute("opacity", 1); };
+    const frac = s => (ms - s.a) / (s.b - s.a);
+    if (cur.kind === "upload") { place(pointAlong(edgeEls.up, frac(cur))); nodes.client.g.classList.add("on"); edgeEls.up.classList.add("lit"); }
+    if (cur.kind === "gateway" || cur.kind === "check") nodes.gate.g.classList.add("on");
+    if (cur.kind === "net-out" || cur.kind === "net-back") {
+      const e = edgeEls[cur.hop.pipeline]; e.classList.add("lit");
+      place(pointAlong(e, cur.kind === "net-out" ? frac(cur) : 1 - frac(cur)));
+    }
+    if (cur.kind === "infer") nodes[cur.hop.pipeline].g.classList.add("on");
+
+    // inference progress bars and metrics
+    t.hops.forEach(h => {
+      const s = segs.find(x => x.kind === "infer" && x.hop === h), n = nodes[h.pipeline];
+      const p = Math.max(0, Math.min(1, (ms - s.a) / (s.b - s.a)));
+      n.bar.setAttribute("width", p * n.w);
+      n.metric.textContent = ms >= s.a ? T.reading(sec(Math.min(ms, s.b) - s.a)) : "";
+      const back = segs.find(x => x.kind === "net-back" && x.hop === h);
+      lab[h.pipeline].textContent = ms >= back.b ? `${Math.round(h.network_ms)} ms` : "";
+    });
+    lab.up.textContent = ms >= segs[0].b ? `${sec(t.upload_ms)} s` : "";
+    nodes.gate.metric.textContent = ms >= segs[1].b ? T.decoded(Math.round(t.gateway_ms)) : "";
+    nodes.vlm.g.classList.toggle("idle", !vlmHop && ms >= checkAt);
+
+    // OCR fields appear one box at a time while the OCR reads (it reads the crops one after another)
+    const ocrInfer = segs.find(x => x.kind === "infer" && x.hop === ocrHop);
+    card.fields.forEach((f, i) => {
+      const at = ocrInfer.a + (ocrInfer.b - ocrInfer.a) * (i + 1) / card.fields.length;
+      const reading = ms >= ocrInfer.a + (ocrInfer.b - ocrInfer.a) * i / card.fields.length && ms < at;
+      $("td.val span", rows[f.name]).classList.toggle("in", ms >= at);
+      boxes[f.name].setAttribute("opacity", reading ? 1 : (ms >= at && ms < checkAt + 1 ? 0.35 : 0));
+      boxes[f.name].setAttribute("stroke", C.ocr);
+      const chk = $("td.chk span", rows[f.name]);
+      const checked = ms >= checkAt;
+      chk.innerHTML = !checked ? "" : f.check === "pass" ? `<span class="ok">✓ ${T.pass}</span>` : `✗ ${T.errShort[f.check] || f.check}`;
+      rows[f.name].classList.toggle("bad", checked && f.check !== "pass");
+      if (checked && f.check !== "pass") { boxes[f.name].setAttribute("opacity", 1); boxes[f.name].setAttribute("stroke", C.fail); }
+      const v = $$("td.val span", rows[f.name])[1];
+      if (vlmHop) {
+        const vlmDone = ms >= segs.find(x => x.kind === "infer" && x.hop === vlmHop).b;
+        v.textContent = f.vlm ?? "—"; v.classList.toggle("in", vlmDone);
+      } else { v.innerHTML = `<em class="unneeded">${T.notNeeded}</em>`; v.classList.toggle("in", checked); }
+    });
+
+    // VLM sweep across the whole card
+    if (vlmHop) {
+      const s = segs.find(x => x.kind === "infer" && x.hop === vlmHop);
+      const p = Math.max(0, Math.min(1, (ms - s.a) / (s.b - s.a)));
+      const active = ms >= s.a && ms < s.b;
+      sweep.setAttribute("width", active ? p * 1084 : 0);
+      sweepEdge.setAttribute("x", p * 1084 - 5); sweepEdge.setAttribute("opacity", active ? 0.9 : 0);
+    }
+
+    // once answered, every box shows the field as accepted
+    if (ms >= total) card.fields.forEach(f => { boxes[f.name].setAttribute("stroke", C.pass); boxes[f.name].setAttribute("opacity", f.check === "pass" ? 0.55 : 1); });
+    card.fields.forEach(f => rows[f.name].classList.toggle("fixed", !!vlmHop && ms >= total && f.check !== "pass"));
+    card.fields.forEach(f => { if (ms >= total && f.check !== "pass") rows[f.name].classList.remove("bad"); });
+
+    // narration
+    let msg = "";
+    if (cur.kind === "idle") msg = `<span class="quiet">${T.idle}</span>`;
+    else if (cur.kind === "upload") msg = T.upload;
+    else if (cur.kind === "gateway") msg = T.gateway;
+    else if (ms >= checkAt && ms <= vlmStart && ms < total) msg = failMsg();
+    else if (cur.hop && cur.hop.pipeline === "ocr") msg = T.ocr(card.fields.length, ocrNode.gpu);
+    else if (cur.hop && cur.hop.pipeline === "vlm") msg = cur.kind === "infer" ? T.vlmRead(vlmNode.gpu) : T.vlmSend;
+    if (cur.kind === "done") msg = vlmHop ? T.doneEsc(sec(total), T.fieldObj[failing[0].name]) : T.doneDir(sec(total));
+    status.innerHTML = msg;
+
+    verdict.textContent = ms >= total ? T.verdict(ocrRight, card.final_correct) : "";
+  }
+
+  return { total, pauses, render, name: key };
+}
+
+/* ================= race scene ================= */
+const SPEED = 4;
+function buildRace() {
+  const lanes = { router: D.race.router, vlm: D.race.vlm };
+  const tEnd = Math.max(...Object.values(lanes).map(l => Math.max(...l.requests.map(r => r.end_s))));
+  const axisMax = Math.ceil(tEnd / 10) * 10;
+  const routerDone = Math.max(...lanes.router.requests.map(r => r.end_s));
+  const dpr = () => window.devicePixelRatio || 1;
+
+  function sizeCanvas(cv) { const r = cv.getBoundingClientRect(); cv.width = r.width * dpr(); cv.height = r.height * dpr(); const ctx = cv.getContext("2d"); ctx.setTransform(dpr(), 0, 0, dpr(), 0, 0); return { ctx, w: r.width, h: r.height }; }
+  function hatchPattern(ctx) {
+    const p = document.createElement("canvas"); p.width = p.height = 8;
+    const g = p.getContext("2d"); g.fillStyle = "#e6ebef"; g.fillRect(0, 0, 8, 8);
+    g.strokeStyle = "#9aa6b1"; g.lineWidth = 1.3; g.beginPath(); g.moveTo(0, 8); g.lineTo(8, 0); g.moveTo(-2, 2); g.lineTo(2, -2); g.moveTo(6, 10); g.lineTo(10, 6); g.stroke();
+    return ctx.createPattern(p, "repeat");
+  }
+
+  function drawLane(key, t) {
+    const cv = $(`#cv-${key}`), { ctx, w, h } = sizeCanvas(cv);
+    const hatch = hatchPattern(ctx);
+    const padX = 10, rows = 8, rowH = (h - 12) / rows, barH = rowH * 0.62;
+    const X = s => padX + (s / axisMax) * (w - 2 * padX);
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = "#eef1f4"; ctx.lineWidth = 1;
+    for (let s = 0; s <= axisMax; s += 10) { ctx.beginPath(); ctx.moveTo(X(s), 4); ctx.lineTo(X(s), h - 4); ctx.stroke(); }
+    let answered = 0, slowest = 0, vlmCalls = 0;
+    for (const r of lanes[key].requests) {
+      if (r.start_s > t) continue;
+      const y = 6 + r.lane * rowH + (rowH - barH) / 2;
+      const L = r.latency_ms / 1000;
+      const parts = [];
+      const known = r.hops.reduce((a, hp) => a + hp.queue_ms + hp.inference_ms, 0) / 1000;
+      parts.push([Math.max(0, L - known), C.xfer]);
+      for (const hp of r.hops) { parts.push([hp.queue_ms / 1000, hatch]); parts.push([hp.inference_ms / 1000, hp.pipeline === "vlm" ? C.vlm : C.ocr]); }
+      let a = r.start_s;
+      const stop = Math.min(t, r.end_s);
+      const gap = r.end_s <= t ? 2 / ((w - 2 * padX) / axisMax) : 0; // 2px spacer between consecutive answers
+      for (const [dur, fill] of parts) {
+        const b = Math.min(a + dur, stop, r.end_s - gap);
+        if (b > a) { ctx.fillStyle = fill; ctx.fillRect(X(a), y, X(b) - X(a), barH); }
+        a += dur; if (a >= stop) break;
+      }
+      if (r.end_s <= t) { answered++; slowest = Math.max(slowest, L); }
+      if (r.hops.some(hp => hp.pipeline === "vlm") && r.start_s <= t) vlmCalls++;
+    }
+    ctx.fillStyle = C.ink; ctx.fillRect(X(Math.min(t, axisMax)) - 1, 0, 2, h);
+    const n = lanes[key].summary.requests;
+    $(`#score-${key}`).innerHTML = `
+      <div class="big">${T.answered(answered, n)}</div>
+      <div class="line">${T.slowest} <b>${slowest ? num(slowest, 1) + " s" : "—"}</b></div>
+      <div class="line">${T.toVlm} <b>${vlmCalls}</b></div>`;
+    return { answered, X };
+  }
+
+  function drawAxis() {
+    const cv = $("#cv-axis"), { ctx, w } = sizeCanvas(cv);
+    const padX = 10, X = s => padX + (s / axisMax) * (w - 2 * padX);
+    ctx.clearRect(0, 0, w, cv.height);
+    ctx.fillStyle = C.ink2; ctx.font = `${Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize) * 0.85)}px "Atkinson Next", sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    for (let s = 0; s <= axisMax; s += 20) ctx.fillText(`${s} s`, Math.max(X(s), 14), 4);
+  }
+
+  const swatches = [C.ocr, C.vlm, "repeating-linear-gradient(135deg,#9aa6b1 0 1.5px,#e6ebef 1.5px 5px)", C.xfer];
+  $("#race-legend").innerHTML = swatches.map((c, i) => `<span><i style="background:${c}"></i>${T.raceLegend[i]}</span>`).join("");
+
+  const router = lanes.router.summary, vlm = lanes.vlm.summary;
+  const acc = s => D.accuracy_rows.find(r => r.pair === "v2_ocr_vlm" && r.strategy === s).macro_field_em;
+  const sw = c => `<i style="background:${c}"></i>`;
+  const pair = (a, b) => `<div class="pair"><div>${sw(C.gate)}${a}<small>${T.who[0]}</small></div><div>${sw(C.vlm)}${b}<small>${T.who[1]}</small></div></div>`;
+  $("#summary").innerHTML = `
+    <div><h3>${T.sum[0][0]}</h3>${pair(num(acc("cascade") * 100, 2) + "%", num(acc("always_expensive") * 100, 2) + "%")}<p>${T.sum[0][1]}</p></div>
+    <div><h3>${T.sum[1][0]}</h3>${pair(num(router.throughput_rps, 2), num(vlm.throughput_rps, 2))}<p>${T.sum[1][1](num(router.throughput_rps / vlm.throughput_rps, 1))}</p></div>
+    <div><h3>${T.sum[2][0]}</h3>${pair(num(router.p99_ms / 1000, 1) + " s", num(vlm.p99_ms / 1000, 1) + " s")}<p>${T.sum[2][1](num(vlm.p99_ms / router.p99_ms, 1))}</p></div>
+    <div><h3>${T.sum[3][0]}</h3>${pair(usd(router.usd_per_1000), usd(vlm.usd_per_1000))}<p>${T.sum[3][1](Math.round(router.usd_per_1000 / vlm.usd_per_1000 * 100))}</p></div>`;
+
+  const callout = $("#callout");
+  function render(ms) {
+    const t = ms / 1000 * SPEED;
+    const r = drawLane("router", t);
+    drawLane("vlm", t);
+    drawAxis();
+    $("#race-clock").innerHTML = `${Math.floor(Math.min(t, tEnd))}<small>s</small>`;
+    const atRouterDone = t >= routerDone;
+    if (atRouterDone && t < tEnd) {
+      const vlmAtThatMoment = lanes.vlm.requests.filter(q => q.end_s <= routerDone).length;
+      callout.innerHTML = T.callout(num(routerDone, 0), lanes.router.requests.length, vlmAtThatMoment);
+      const cvR = $("#cv-router").getBoundingClientRect(), wrap = $(".lanes-wrap").getBoundingClientRect();
+      callout.style.left = `${cvR.left - wrap.left + r.X(routerDone) + 14}px`;
+      callout.style.top = `${cvR.top - wrap.top + cvR.height * 0.22}px`;
+    }
+    callout.classList.toggle("show", atRouterDone && t < tEnd + 0.5 && ms < (tEnd / SPEED) * 1000 - 1);
+    $("#summary").classList.toggle("show", t >= tEnd);
+  }
+  const total = (tEnd / SPEED) * 1000;
+  return { total, pauses: [(routerDone / SPEED) * 1000 + 40, total], render, name: "race" };
+}
+
+/* ================= player ================= */
+const scenes = [
+  buildCardScene("escalated", T.escTitle, T.escSub),
+  buildCardScene("direct", T.dirTitle, T.dirSub),
+  buildRace(),
+];
+let si = 0, ms = 0, playing = false, target = 0, last = 0;
+
+function show(i) {
+  si = Math.max(0, Math.min(scenes.length - 1, i));
+  $$(".scene").forEach((s, k) => s.classList.toggle("active", k === si));
+  $$(".steps button").forEach((b, k) => b.setAttribute("aria-current", k === si));
+  ms = 0; playing = false; target = 0;
+  scenes[si].render(0); label();
+}
+function label() {
+  const s = scenes[si], nextPause = s.pauses.find(p => p > ms + 1);
+  $("#next").textContent = playing ? T.btn.pause : nextPause === undefined ? (si < scenes.length - 1 ? T.btn.next : T.btn.replay) : ms === 0 ? T.btn.start : T.btn.cont;
+}
+function tick(now) {
+  if (!playing) return;
+  const dt = now - last; last = now;
+  ms = Math.min(target, ms + dt);
+  scenes[si].render(ms);
+  if (ms >= target) { playing = false; label(); return; }
+  requestAnimationFrame(tick);
+}
+function next() {
+  const s = scenes[si];
+  if (playing) { playing = false; label(); return; }
+  const p = s.pauses.find(x => x > ms + 1);
+  if (p === undefined) { si < scenes.length - 1 ? show(si + 1) : show(0); return; }
+  target = p; playing = true;
+  if (REDUCED && s.name === "race") { ms = target; s.render(ms); playing = false; label(); return; }
+  last = performance.now(); label(); requestAnimationFrame(tick);
+}
+function back() { if (ms > 0) show(si); else show(si - 1); }
+function switchLanguage() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  q.set("lang", LANG === "pt" ? "en" : "pt"); q.set("scene", si + 1); q.delete("t");
+  location.hash = q.toString(); location.reload();
+}
+
+$("#next").addEventListener("click", next);
+$$(".steps button").forEach(b => b.addEventListener("click", () => show(+b.dataset.go)));
+addEventListener("keydown", e => {
+  if (e.target.closest("button") && (e.key === " " || e.key === "Enter")) return;
+  if (["ArrowRight", " ", "PageDown"].includes(e.key)) { e.preventDefault(); next(); }
+  else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); back(); }
+  else if (e.key.toLowerCase() === "r") show(si);
+  else if (e.key.toLowerCase() === "l") switchLanguage();
+  else if (e.key.toLowerCase() === "f") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  else if (["1", "2", "3"].includes(e.key)) show(+e.key - 1);
+});
+addEventListener("resize", () => scenes[si].render(ms));
+
+// Rehearsal shortcut: index.html#scene=2&t=3.2 opens scene 2 frozen 3.2 s into its replay; add &lang=en for English.
+function fromHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  if ((q.get("lang") === "en" ? "en" : "pt") !== LANG) { location.reload(); return; }
+  show((+q.get("scene") || 1) - 1);
+  if (q.has("t")) { document.body.classList.add("frozen"); ms = Math.min(+q.get("t") * 1000, scenes[si].total); scenes[si].render(ms); label(); }
+}
+addEventListener("hashchange", fromHash);
+document.fonts.ready.then(fromHash);
+fromHash();
+</script>
+</body>
+</html>

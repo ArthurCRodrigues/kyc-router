@@ -21,7 +21,7 @@ The [limits](#what-the-evidence-does-not-say) are part of the result.
 **Contents:** [The problem](#the-problem-in-one-minute) · [The readers](#three-ways-to-read-a-card) ·
 [The router](#how-the-router-decides) · [The distributed system](#the-distributed-system) ·
 [Results](#results) · [How we got here](#how-the-project-got-here) · [Learn from it](#learn-from-it) ·
-[Run it](#run-it) · [Repository map](#repository-map)
+[See it run](#see-it-run) · [Run it](#run-it) · [Repository map](#repository-map)
 
 ---
 
@@ -181,6 +181,19 @@ result. Notebooks [07](notebooks/07_vlm_and_routing.ipynb) and
 [08](notebooks/08_serving_and_final.ipynb) read only tracked tables, so they run on a laptop with no
 GPU, dataset, or cloud account.
 
+## See it run
+
+[`demo/index.html`](demo/index.html) is a two-minute presentation that replays recorded requests
+from the served system at their real speed. One card is escalated because the OCR misread its date
+of birth. One phone photo is answered by OCR alone in 1.0 s. Then eight users load the router and
+an always-VLM system on the same GPUs. Open the file in a browser; it needs no GPU, server, or
+network. The [demo guide](docs/guides/class-demo.md) has the script and says exactly which parts
+are recorded and which are drawn.
+
+<p align="center">
+  <img src="docs/figures/demo/escalated.png" alt="The demo after replaying one request: OCR read the date of birth as 08-121999, the format check rejected it, the VLM on an L4 GPU read 08-12-1999, and the request took 6.30 s." width="880">
+</p>
+
 ## Run it
 
 ```bash
@@ -206,6 +219,7 @@ experiments/      one script per research step (fit, benchmark, serve, analyze, 
 configs/          every frozen decision: models, prompts, policies, preregistrations, prices
 results/          tracked tables: benchmark, routing, test, serving, final
 notebooks/        executed workshops 01–08
+demo/             the class demo: one offline page replaying recorded requests
 docs/             phases/ (what each phase delivered), experiments/ (full reports),
                   learning/ (concepts), guides/ (how to run), figures/
 ```
